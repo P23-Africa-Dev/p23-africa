@@ -1,6 +1,23 @@
 @extends('layouts.master')
 @section('title', 'Helping Global Businesses Enter & Grow Across Africa')
+@section('defer_jquery', '1')
 @section('meta')
+    {{-- LCP Preloads: Primary hero responsive WebP images & critical above-the-fold WOFF2 fonts --}}
+    @if(!empty($images[0]))
+        @php $heroImg1 = pathinfo($images[0], PATHINFO_FILENAME); @endphp
+        <link rel="preload" as="image" type="image/webp" fetchpriority="high"
+            imagesrcset="{{ asset('images/hero-webp/' . $heroImg1 . '-240.webp') }} 240w, {{ asset('images/hero-webp/' . $heroImg1 . '.webp') }} 460w"
+            imagesizes="(max-width: 580px) 190px, 227px">
+    @endif
+    @if(!empty($images2[0]))
+        @php $heroImg2 = pathinfo($images2[0], PATHINFO_FILENAME); @endphp
+        <link rel="preload" as="image" type="image/webp" fetchpriority="high"
+            imagesrcset="{{ asset('images/hero-webp/' . $heroImg2 . '-240.webp') }} 240w, {{ asset('images/hero-webp/' . $heroImg2 . '.webp') }} 460w"
+            imagesizes="(max-width: 580px) 190px, 227px">
+    @endif
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ asset('fonts/gt-walsheim-pro/GTWalsheimPro-CondensedRegular.woff2') }}">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ asset('fonts/ivyora-text/IvyOraText-BoldItalic.woff2') }}">
+
     <meta name="description"
         content="P23 Africa helps global businesses understand African markets, validate opportunities, acquire customers and partners, and build sustainable commercial growth.">
     <meta name="keywords"
@@ -2295,7 +2312,7 @@
 @section('content')
     <header id="body">
         <div id="header">
-            <section class="hero content-section animate-on-scroll">
+            <section class="hero content-section" data-no-reveal>
                 <div class="row hero-sec-row">
                     <div class="col-md-7 hero-text my-auto">
                         <h1>{{ __('home.hero_title_line') }} <br> {{ __('home.hero_title_evidence') }} <br><span id="fonts">{{ __('home.hero_title_not') }}</span></h1>
@@ -2317,24 +2334,52 @@
 
                         <div class="column">
                             @foreach ($images as $image)
-                                <img src="{{ asset('images/' . $image) }}" loading='lazy' class=""
-                                    alt="header-slider">
+                                @php $baseName = pathinfo($image, PATHINFO_FILENAME); @endphp
+                                <picture>
+                                    <source type="image/webp"
+                                        srcset="{{ asset('images/hero-webp/' . $baseName . '-240.webp') }} 240w, {{ asset('images/hero-webp/' . $baseName . '.webp') }} 460w"
+                                        sizes="(max-width: 580px) 190px, 227px">
+                                    <img src="{{ asset('images/' . $image) }}"
+                                        loading="{{ $loop->first ? 'eager' : 'lazy' }}"
+                                        @if($loop->first) fetchpriority="high" decoding="sync" @else decoding="async" @endif
+                                        alt="P23 Africa market execution">
+                                </picture>
                             @endforeach
 
                             @foreach ($images as $image)
-                                <img src="{{ asset('images/' . $image) }}" loading='lazy' class=""
-                                    alt="header-slider">
+                                @php $baseName = pathinfo($image, PATHINFO_FILENAME); @endphp
+                                <picture>
+                                    <source type="image/webp"
+                                        srcset="{{ asset('images/hero-webp/' . $baseName . '-240.webp') }} 240w, {{ asset('images/hero-webp/' . $baseName . '.webp') }} 460w"
+                                        sizes="(max-width: 580px) 190px, 227px">
+                                    <img src="{{ asset('images/' . $image) }}" loading="lazy" decoding="async"
+                                        alt="" aria-hidden="true">
+                                </picture>
                             @endforeach
                         </div>
                         <div class="column2">
                             @foreach ($images2 as $image2)
-                                <img src="{{ asset('images/' . $image2) }}" loading='lazy' class=""
-                                    alt="header-slider">
+                                @php $baseName2 = pathinfo($image2, PATHINFO_FILENAME); @endphp
+                                <picture>
+                                    <source type="image/webp"
+                                        srcset="{{ asset('images/hero-webp/' . $baseName2 . '-240.webp') }} 240w, {{ asset('images/hero-webp/' . $baseName2 . '.webp') }} 460w"
+                                        sizes="(max-width: 580px) 190px, 227px">
+                                    <img src="{{ asset('images/' . $image2) }}"
+                                        loading="{{ $loop->first ? 'eager' : 'lazy' }}"
+                                        @if($loop->first) fetchpriority="high" decoding="sync" @else decoding="async" @endif
+                                        alt="P23 Africa commercial partners">
+                                </picture>
                             @endforeach
 
                             @foreach ($images2 as $image2)
-                                <img src="{{ asset('images/' . $image2) }}" loading='lazy' class=""
-                                    alt="header-slider">
+                                @php $baseName2 = pathinfo($image2, PATHINFO_FILENAME); @endphp
+                                <picture>
+                                    <source type="image/webp"
+                                        srcset="{{ asset('images/hero-webp/' . $baseName2 . '-240.webp') }} 240w, {{ asset('images/hero-webp/' . $baseName2 . '.webp') }} 460w"
+                                        sizes="(max-width: 580px) 190px, 227px">
+                                    <img src="{{ asset('images/' . $image2) }}" loading="lazy" decoding="async"
+                                        alt="" aria-hidden="true">
+                                </picture>
                             @endforeach
                         </div>
                     </div>
