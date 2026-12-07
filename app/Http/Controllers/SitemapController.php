@@ -28,8 +28,6 @@ class SitemapController extends Controller
             '/events',
             '/all-events',
             '/resource-hub',
-            '/res/archive',
-            '/res/archive/list',
             '/noel54',
             '/noel54/interest-form',
             '/student',
@@ -69,15 +67,25 @@ class SitemapController extends Controller
         $paths = array_values(array_unique($paths));
         $today = now()->toDateString();
         $xml = ['<?xml version="1.0" encoding="UTF-8"?>'];
-        $xml[] = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+        $xml[] = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">';
 
         foreach ($paths as $path) {
-            foreach (['', 'fr', 'de', 'nl'] as $locale) {
-                $location = $locale === ''
-                    ? url($path)
-                    : url('/'.$locale.($path === '/' ? '' : $path));
+            $enUrl = url($path);
+            $alternates = [
+                'en' => $enUrl,
+                'fr' => url('/fr'.($path === '/' ? '' : $path)),
+                'de' => url('/de'.($path === '/' ? '' : $path)),
+                'nl' => url('/nl'.($path === '/' ? '' : $path)),
+                'x-default' => $enUrl,
+            ];
 
-                $xml[] = '<url><loc>'.e($location).'</loc><lastmod>'.$today.'</lastmod></url>';
+            $altXml = '';
+            foreach ($alternates as $hreflang => $href) {
+                $altXml .= '<xhtml:link rel="alternate" hreflang="'.$hreflang.'" href="'.e($href).'"/>';
+            }
+
+            foreach (['en', 'fr', 'de', 'nl'] as $locale) {
+                $xml[] = '<url><loc>'.e($alternates[$locale]).'</loc>'.$altXml.'<lastmod>'.$today.'</lastmod></url>';
             }
         }
 
