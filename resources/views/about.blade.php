@@ -141,8 +141,8 @@
                 {{-- Executive 1 --}}
                 <article class="ab-exec-card">
                     <div class="ab-exec-photo-box">
-                        <div class="ab-exec-photo-blur" style="background-image: url('{{ asset('images/about/exec-portrait-1.png') }}');" aria-hidden="true"></div>
-                        <img src="{{ asset('images/about/exec-portrait-1.png') }}" 
+                        <div class="ab-exec-photo-blur" style="background-image: url('{{ asset('images/about/samuel-etienne.jpg') }}');" aria-hidden="true"></div>
+                        <img src="{{ asset('images/about/samuel-etienne.jpg') }}" 
                              alt="Samuel Etienne" 
                              class="ab-exec-photo-img" 
                              loading="lazy">
@@ -171,8 +171,8 @@
                 {{-- Executive 3 --}}
                 <article class="ab-exec-card">
                     <div class="ab-exec-photo-box">
-                        <div class="ab-exec-photo-blur" style="background-image: url('{{ asset('images/about/exec-portrait-3.png') }}');" aria-hidden="true"></div>
-                        <img src="{{ asset('images/about/exec-portrait-3.png') }}" 
+                        <div class="ab-exec-photo-blur" style="background-image: url('{{ asset('images/about/yannick-tientcheu.jpg') }}');" aria-hidden="true"></div>
+                        <img src="{{ asset('images/about/yannick-tientcheu.jpg') }}" 
                              alt="Yannick Tientcheu" 
                              class="ab-exec-photo-img" 
                              loading="lazy">
