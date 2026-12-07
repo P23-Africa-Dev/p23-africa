@@ -2,6 +2,7 @@
 @section('title', __('resources.list_title'))
 
 @section('meta')
+    <meta name="robots" content="noindex, follow">
     <meta name="description"
         content="{{ __('resources.meta') }}">
     <meta name="keywords"
