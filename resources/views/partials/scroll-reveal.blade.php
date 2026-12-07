@@ -37,10 +37,15 @@
             if (el.closest('nav, .navbar, .navbar-full, .p23-navbar-wrapper, .modal')) {
                 return false;
             }
-            if (el.hasAttribute('data-no-reveal')) {
+            if (el.hasAttribute('data-no-reveal') || el.matches('.hero, .sd-hero, header section')) {
                 return false;
             }
             if (el.offsetHeight < 20 && el.offsetWidth < 20) {
+                return false;
+            }
+            // Never hide above-the-fold elements that are already visible on initial paint (protects LCP)
+            var rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight * 0.95 && rect.bottom > 0) {
                 return false;
             }
             return !nodes.some(function(other) {
