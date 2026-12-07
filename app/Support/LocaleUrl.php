@@ -48,7 +48,7 @@ class LocaleUrl
         return url($prefix . '/' . $path) . $hash;
     }
 
-    public static function switch(string $target): string
+    public static function switch(string $target, bool $includeQuery = true): string
     {
         $target = in_array($target, self::LOCALES, true) ? $target : 'en';
         $route = request()->route();
@@ -90,21 +90,28 @@ class LocaleUrl
             }
         }
 
-        $query = request()->getQueryString();
-        if ($query) {
-            $url .= (str_contains($url, '?') ? '&' : '?') . $query;
+        if ($includeQuery) {
+            $query = request()->getQueryString();
+            if ($query) {
+                $url .= (str_contains($url, '?') ? '&' : '?') . $query;
+            }
         }
 
         return $url;
+    }
+
+    public static function canonical(): string
+    {
+        return self::switch(self::current(), false);
     }
 
     public static function alternates(): array
     {
         $links = [];
         foreach (self::LOCALES as $code) {
-            $links[$code] = self::switch($code);
+            $links[$code] = self::switch($code, false);
         }
-        $links['x-default'] = self::switch('en');
+        $links['x-default'] = self::switch('en', false);
 
         return $links;
     }
