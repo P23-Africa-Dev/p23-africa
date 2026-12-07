@@ -1,15 +1,59 @@
 @extends('layouts.brn-layout')
-@section('title', 'NOELHQ | P23 Africa')
+@section('title', __('brn.meta_title'))
 
 @section('meta')
     <meta name="description"
         content="{{ __('brn.meta') }}">
     <meta name="keywords"
-        content="{{ __('brn.meta') }}">
+        content="{{ __('brn.meta_keywords') }}">
     <meta name="author" content="Nurudeen O. Daniju">
     <meta name="generator"
         content="{{ __('brn.meta_generator') }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:title" content="{{ __('brn.og_title') }}">
+    <meta property="og:description" content="{{ __('brn.meta') }}">
     <meta property="og:image" content="{{ asset('images/brn-meta.png') }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ __('brn.og_title') }}">
+    <meta name="twitter:description" content="{{ __('brn.meta') }}">
+    <meta name="twitter:image" content="{{ asset('images/brn-meta.png') }}">
+
+    <script type="application/ld+json">
+    {!! json_encode([
+      '@context' => 'https://schema.org',
+      '@graph' => [
+        [
+          '@type' => 'WebPage',
+          'name' => __('nav.business_network_title'),
+          'url' => url()->current(),
+          'description' => __('brn.meta'),
+          'isPartOf' => [
+            '@type' => 'WebSite',
+            'name' => 'P23 Africa',
+            'url' => 'https://p23africa.com'
+          ]
+        ],
+        [
+          '@type' => 'BreadcrumbList',
+          'itemListElement' => [
+            [
+              '@type' => 'ListItem',
+              'position' => 1,
+              'name' => 'Home',
+              'item' => url('/')
+            ],
+            [
+              '@type' => 'ListItem',
+              'position' => 2,
+              'name' => __('nav.business_network_title'),
+              'item' => url()->current()
+            ]
+          ]
+        ]
+      ]
+    ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+    </script>
 @endsection
 
 <script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.8.3/jquery.min.js"></script>

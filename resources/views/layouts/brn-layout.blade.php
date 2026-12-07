@@ -8,6 +8,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     @yield('meta')
+    <link rel="canonical" href="{{ url()->current() }}">
     @include('partials.hreflang')
     <title>@yield('title')</title>
 
