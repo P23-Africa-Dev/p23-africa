@@ -46,6 +46,38 @@ final class BridgeActor
         return $this->user;
     }
 
+    /**
+     * A user id for columns that require an author (e.g. blogs.user_id):
+     * the matching old-site account, else the first P23 admin, else any user.
+     */
+    public function authorId(): ?int
+    {
+        if ($this->user) {
+            return (int) $this->user->id;
+        }
+
+        $admin = null;
+        try {
+            $admin = User::role('admin')->whereNull('organization_id')->orderBy('id')->value('id');
+        } catch (Throwable) {
+            // roles table missing / role not defined
+        }
+
+        $id = $admin ?? User::query()->orderBy('id')->value('id');
+
+        return $id !== null ? (int) $id : null;
+    }
+
+    public function name(): ?string
+    {
+        return is_string($this->data['name'] ?? null) ? $this->data['name'] : null;
+    }
+
+    public function email(): ?string
+    {
+        return is_string($this->data['email'] ?? null) ? $this->data['email'] : null;
+    }
+
     public function label(): string
     {
         return trim(($this->data['name'] ?? 'Marketing Engine user').' <'.($this->data['email'] ?? 'unknown').'>');
