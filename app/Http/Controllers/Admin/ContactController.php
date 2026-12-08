@@ -165,7 +165,8 @@ class ContactController extends Controller
         ]);
 
         try {
-            $deletedCount = ContactSubmission::whereIn('id', $request->ids)->delete();
+            // Delete per model so observers (Marketing Engine bridge) see each deletion.
+            $deletedCount = ContactSubmission::whereIn('id', $request->ids)->get()->each->delete()->count();
 
             return response()->json([
                 'success' => true,
