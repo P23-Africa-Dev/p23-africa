@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Bridge\BrnActionController;
+use App\Http\Controllers\Bridge\ContactActionController;
 use App\Http\Controllers\Bridge\SyncController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,3 +23,17 @@ Route::get('/changes/{resource}', [SyncController::class, 'changes'])->name('cha
 
 // All current ids — lets the engine drop records deleted without events.
 Route::get('/ids/{resource}', [SyncController::class, 'ids'])->name('ids');
+
+/*
+| Actions — run the old site's own logic (emails, activity log, observers).
+| Responses return the fresh record so the engine can update its mirror.
+*/
+
+// Content › Contact submissions
+Route::delete('/contacts/{id}', [ContactActionController::class, 'destroy'])->whereNumber('id')->name('contacts.destroy');
+Route::post('/contacts/bulk-delete', [ContactActionController::class, 'bulkDestroy'])->name('contacts.bulk-destroy');
+
+// Applications › BRN
+Route::post('/brn/{id}/approve', [BrnActionController::class, 'approve'])->whereNumber('id')->name('brn.approve');
+Route::post('/brn/{id}/decline', [BrnActionController::class, 'decline'])->whereNumber('id')->name('brn.decline');
+Route::delete('/brn/{id}', [BrnActionController::class, 'destroy'])->whereNumber('id')->name('brn.destroy');

@@ -2,12 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Brn\ReviewBrnSubmission;
 use App\Http\Controllers\Controller;
-use App\Mail\BrnApproved;
-use App\Mail\BrnDeclined;
 use App\Models\BrnSubmission;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 
 class BrnController extends Controller
 {
@@ -17,30 +15,23 @@ class BrnController extends Controller
         return view('admin.brn.index', compact('submissions'));
     }
 
-    public function approve(Request $request, $id)
+    public function approve(Request $request, $id, ReviewBrnSubmission $review)
     {
         $request->validate([
-            'tier' => 'required|in:silver,gold,platinum',
+            'tier' => 'required|in:' . implode(',', ReviewBrnSubmission::TIERS),
         ]);
 
-        $submission = BrnSubmission::findOrFail($id);
-        $submission->update([
-            'status' => 'approved',
-            'tier' => $request->tier,
-        ]);
-
-        Mail::to($submission->email)->send(new BrnApproved($submission));
+        $submission = $review->approve(BrnSubmission::findOrFail($id), $request->tier);
+        $review->sendApprovedEmail($submission);
 
         // return back()->with('success', 'Approved and email sent.');
         return orgRedirect('admin.brn.index')->with('success', 'Approved as ' . ucfirst($request->tier) . ' member and email sent.');
     }
 
-    public function decline($id)
+    public function decline($id, ReviewBrnSubmission $review)
     {
-        $submission = BrnSubmission::findOrFail($id);
-        $submission->update(['status' => 'declined']);
-
-        Mail::to($submission->email)->send(new BrnDeclined($submission));
+        $submission = $review->decline(BrnSubmission::findOrFail($id));
+        $review->sendDeclinedEmail($submission);
 
         // return back()->with('error', 'Declined and email sent.');
         return orgRedirect('admin.brn.index')->with('error', 'Declined and email sent.');
