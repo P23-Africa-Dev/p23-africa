@@ -2,20 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Consultations\ManageConsultation;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\ConsultationApplication;
-use App\Models\Payment;
-use App\Models\ScheduledSession;
-use App\Services\GoogleCalendarService;
-use App\Mail\ConsultationScheduledMail;
-use App\Mail\ConsultationScheduledNotificationMail;
-use App\Mail\PaymentAssistanceInstructionsMail;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
 
 class ConsultationController extends Controller
 {
@@ -149,33 +142,8 @@ class ConsultationController extends Controller
             $adminName = Auth::check() ? Auth::user()->name : 'P23 Africa Admin';
             $adminEmail = Auth::check() ? Auth::user()->email : 'contact@p23africa.com';
 
-            // Create admin message
-            $chatMessage = \App\Models\ChatMessage::create([
-                'consultation_application_id' => $application->id,
-                'sender_name' => $adminName,
-                'sender_email' => $adminEmail,
-                'message' => $request->message,
-                'sender_type' => 'admin',
-                'is_read' => true, // Admin messages are automatically read
-                'sent_at' => now()
-            ]);
-
-            // Send email to client
-            try {
-                Mail::to($application->email)->send(new \App\Mail\ConsultationAdminReply($chatMessage));
-                Log::info('Admin reply email sent successfully', [
-                    'application_id' => $application->id,
-                    'client_email' => $application->email,
-                    'admin_name' => $adminName
-                ]);
-            } catch (\Exception $e) {
-                Log::error('Failed to send admin reply email', [
-                    'error' => $e->getMessage(),
-                    'application_id' => $application->id,
-                    'client_email' => $application->email
-                ]);
-                // Don't fail the entire request if email fails
-            }
+            // Saves the chat message and emails the client (email failure is logged only).
+            app(ManageConsultation::class)->reply($application, $request->message, $adminName, $adminEmail);
 
             return response()->json([
                 'success' => true,
@@ -233,25 +201,8 @@ class ConsultationController extends Controller
 
         $application = ConsultationApplication::findOrFail($id);
 
-        $application->update([
-            'payment_assistance_admin_note' => $request->instructions,
-            'status' => $application->status === 'paid' ? $application->status : 'payment_assistance',
-        ]);
-
-        try {
-            Mail::to($application->email)->send(new PaymentAssistanceInstructionsMail(
-                $application->fresh(),
-                $request->instructions,
-                75.00,
-                'GBP'
-            ));
-        } catch (\Throwable $e) {
-            Log::error('Failed to send payment assistance instructions email', [
-                'application_id' => $application->id,
-                'error' => $e->getMessage(),
-            ]);
-
-            return back()->with('error', 'Saved the note, but the email failed to send: ' . $e->getMessage());
+        if (! app(ManageConsultation::class)->sendPaymentInstructions($application, $request->instructions)) {
+            return back()->with('error', 'Saved the note, but the email failed to send. Check the mail log for details.');
         }
 
         return back()->with('success', 'Payment instructions emailed to ' . $application->email);
@@ -269,33 +220,17 @@ class ConsultationController extends Controller
 
         $application = ConsultationApplication::findOrFail($id);
 
-        $existingSuccessful = $application->payments()
-            ->where('status', 'successful')
-            ->exists();
+        $created = app(ManageConsultation::class)->markAssistedPaymentReceived(
+            $application,
+            $request->input('reference'),
+            $request->input('notes'),
+            Auth::id(),
+            Auth::user()?->name
+        );
 
-        if ($existingSuccessful) {
-            $application->update(['status' => 'paid']);
-
+        if (! $created) {
             return back()->with('success', 'This booking already has a successful payment and is marked paid.');
         }
-
-        Payment::create([
-            'consultation_application_id' => $application->id,
-            'payment_method' => 'assisted',
-            'payment_reference' => $request->input('reference') ?: ('ASSISTED_' . Str::upper(Str::random(10))),
-            'amount' => 75.00,
-            'currency' => 'GBP',
-            'status' => 'successful',
-            'paid_at' => now(),
-            'payment_data' => [
-                'source' => 'admin_assisted',
-                'notes' => $request->input('notes'),
-                'recorded_by' => Auth::id(),
-                'recorded_by_name' => Auth::user()?->name,
-            ],
-        ]);
-
-        $application->update(['status' => 'paid']);
 
         return back()->with('success', 'Assisted payment recorded. You can now schedule the consultation.');
     }
@@ -315,111 +250,12 @@ class ConsultationController extends Controller
         $application = ConsultationApplication::findOrFail($id);
 
         try {
-            // Build start / end datetime
-            $sessionDateTime = \Carbon\Carbon::createFromFormat(
-                'Y-m-d H:i',
-                $request->session_date . ' ' . $request->session_time,
+            $calendarResult = app(ManageConsultation::class)->schedule(
+                $application,
+                $request->session_date,
+                $request->session_time,
                 $request->timezone
             );
-            $sessionEndTime = $sessionDateTime->copy()->addMinutes(90);
-
-            $startDateTime = $sessionDateTime->toIso8601String();
-            $endDateTime   = $sessionEndTime->toIso8601String();
-
-            // Google Calendar event
-            $calendarService = new GoogleCalendarService();
-            $adminEmail = config('services.admin.email', 'contact@p23africa.com');
-
-            $eventSummary = 'P23 Africa Consultation';
-            $eventDescription = "90-minute consultation session\n\n"
-                . "Client: {$application->name}\n"
-                . "Company: {$application->company}\n"
-                . "Industry: {$application->industry}\n"
-                . "Email: {$application->email}\n"
-                . "Phone: {$application->phone}\n\n"
-                . "Business Description:\n{$application->business_description}\n\n"
-                . "This consultation will be conducted via Google Meet.";
-
-            $attendees = [$adminEmail, $application->email];
-
-            $calendarResult = $calendarService->createEvent(
-                $eventSummary,
-                $eventDescription,
-                $startDateTime,
-                $endDateTime,
-                $request->timezone,
-                $attendees
-            );
-
-            if (!$calendarResult['success']) {
-                throw new \Exception('Google Calendar event creation failed: ' . ($calendarResult['error'] ?? 'Unknown error'));
-            }
-
-            // Create (or update) ScheduledSession record
-            $scheduledSession = ScheduledSession::updateOrCreate(
-                ['consultation_application_id' => $application->id],
-                [
-                    'session_date'              => $request->session_date,
-                    'session_time'              => $request->session_time,
-                    'timezone'                  => $request->timezone,
-                    'meet_link'                 => $calendarResult['meet_link'] ?? '',
-                    'google_calendar_event_id'  => $calendarResult['event_id'],
-                    'google_meet_link'          => $calendarResult['meet_link'],
-                    'calendar_html_link'        => $calendarResult['html_link'],
-                    'status'                    => 'scheduled',
-                ]
-            );
-
-            $application->update(['status' => 'scheduled']);
-
-            // Generate .ics file
-            $icsContent = $calendarService->generateIcsFile(
-                $eventSummary,
-                $eventDescription,
-                $startDateTime,
-                $endDateTime,
-                $calendarResult['meet_link'] ?? 'Google Meet',
-                $adminEmail,
-                $application->email
-            );
-
-            $icsFilename = 'consultation_' . $application->id . '_' . time() . '.ics';
-            $icsPath = storage_path('app/temp/' . $icsFilename);
-            if (!file_exists(dirname($icsPath))) {
-                mkdir(dirname($icsPath), 0755, true);
-            }
-            file_put_contents($icsPath, $icsContent);
-
-            // Build the same $emailData object used by the normal flow
-            $emailData = (object) [
-                'id'                 => $scheduledSession->id,
-                'name'               => $application->name,
-                'email'              => $application->email,
-                'phone'              => $application->phone,
-                'company'            => $application->company,
-                'consultation_type'  => $application->industry ?? 'Business Consultation',
-                'consultation_date'  => $sessionDateTime,
-                'google_meet_link'   => $calendarResult['meet_link'] ?? null,
-                'calendar_html_link' => $calendarResult['html_link'] ?? null,
-                'message'            => $application->business_description ?? null,
-                'created_at'         => $scheduledSession->created_at,
-            ];
-
-            // Send client email with .ics attachment
-            try {
-                Mail::to($application->email)->send(new ConsultationScheduledMail($emailData, $icsContent));
-                Log::info('Manual schedule: client email sent', ['email' => $application->email]);
-            } catch (\Exception $e) {
-                Log::error('Manual schedule: client email failed', ['error' => $e->getMessage()]);
-            }
-
-            // Send admin notification email
-            try {
-                Mail::to($adminEmail)->send(new ConsultationScheduledNotificationMail($emailData));
-                Log::info('Manual schedule: admin email sent', ['email' => $adminEmail]);
-            } catch (\Exception $e) {
-                Log::error('Manual schedule: admin email failed', ['error' => $e->getMessage()]);
-            }
 
             activity()
                 ->causedBy(Auth::user())
@@ -460,13 +296,7 @@ class ConsultationController extends Controller
             $applicationName = $application->name ?? 'Unknown';
             $applicationEmail = $application->email ?? 'N/A';
 
-            // Delete related records first
-            $application->payments()->delete();
-            $application->scheduledSessions()->delete();
-            $application->chatMessages()->delete();
-
-            // Delete the application
-            $application->delete();
+            app(ManageConsultation::class)->delete($application);
 
             activity()
                 ->causedBy(Auth::user())
@@ -514,13 +344,7 @@ class ConsultationController extends Controller
             foreach ($ids as $id) {
                 $application = ConsultationApplication::find($id);
                 if ($application) {
-                    // Delete related records first
-                    $application->payments()->delete();
-                    $application->scheduledSessions()->delete();
-                    $application->chatMessages()->delete();
-
-                    // Delete the application
-                    $application->delete();
+                    app(ManageConsultation::class)->delete($application);
                     $deletedCount++;
                 }
             }
