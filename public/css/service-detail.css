@@ -24,7 +24,7 @@
     background: #FFFFFF;
     color: var(--sd-navy);
     font-family: var(--sd-sans);
-    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 .sd-page *,
