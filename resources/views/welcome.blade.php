@@ -3247,7 +3247,7 @@
                     e.preventDefault();
                     if (popup) popup.style.display = 'none';
                     if (pdfViewer) pdfViewer.src = '';
-                    document.body.style.overflow = 'auto';
+                    document.body.style.overflow = '';
                 });
             }
 
@@ -3256,7 +3256,7 @@
                     if (e.target === popup) {
                         popup.style.display = 'none';
                         if (pdfViewer) pdfViewer.src = '';
-                        document.body.style.overflow = 'auto';
+                        document.body.style.overflow = '';
                     }
                 });
             }

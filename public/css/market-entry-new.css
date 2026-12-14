@@ -20,7 +20,7 @@
     background-color: #FFFFFF;
     color: var(--color-text-black);
     font-family: var(--font-sans);
-    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 /* ==========================================================================

@@ -128,7 +128,17 @@
     box-sizing: border-box;
 }
 html {
-    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+}
+@media (hover: hover) and (pointer: fine) {
+    html {
+        scroll-behavior: smooth;
+    }
+}
+body {
+    overflow-x: clip;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
 }
 .scroll-offset {
     /* padding-top: 130px;      space above */
@@ -195,14 +205,19 @@ h3 {
     background-color: #fff;
     z-index: 1050;
     box-shadow: -2px 0 5px rgba(0, 0, 0, 0.3);
-    transition: right 0.3s ease-in-out;
+    transition: right 0.3s ease-in-out, visibility 0.3s ease-in-out;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     padding: 20px;
     border-radius: 10px;
+    visibility: hidden;
+    pointer-events: none;
 }
 
 .sidebar.active {
     right: 0;
+    visibility: visible;
+    pointer-events: auto;
 }
 
 .submenu {
@@ -629,6 +644,7 @@ section.visible{
     height: 500px;
     overflow: hidden;
     width: 100%;
+    touch-action: pan-y;
 }
 .column {
     display: flex;
@@ -636,6 +652,7 @@ section.visible{
     gap: 20px;
     white-space: nowrap;
     animation: scroll 20s reverse infinite;
+    will-change: transform;
 }
 .column2 {
     position: relative;
@@ -644,6 +661,7 @@ section.visible{
     gap: 20px;
     white-space: nowrap;
     animation: scroll 20s linear infinite;
+    will-change: transform;
 }
 
 .column:nth-child(3) {
@@ -684,8 +702,8 @@ section.visible{
 
 @media screen and (max-width: 400px) {
     .animated-images {
-        grid-template-columns: repeat(2, 165px) !important;
-        gap: 20px;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px;
     }
     .hero-text h1 {
         font-size: 33px !important;
@@ -710,8 +728,8 @@ section.visible{
         transition: transform 0.3s ease;
     }
     .animated-images {
-        grid-template-columns: repeat(2, 190px);
-        gap: 20px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
     }
     .hero {
         display: block;
