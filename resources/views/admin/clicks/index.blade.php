@@ -253,6 +253,16 @@
                             </select>
                         </div>
 
+                        <!-- Browser activity filter -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Visitors</label>
+                            <select name="activity"
+                                class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                                <option value="all" {{ ($activity ?? 'all') !== 'confirmed' ? 'selected' : '' }}>All visits</option>
+                                <option value="confirmed" {{ ($activity ?? 'all') === 'confirmed' ? 'selected' : '' }}>Confirmed by a browser only</option>
+                            </select>
+                        </div>
+
                         <!-- Search -->
                         <div class="md:col-span-3 lg:col-span-6">
                             <label class="block text-sm font-medium text-gray-700 mb-1">Search</label>
@@ -821,9 +831,7 @@
                             ['Visited at', visit.visited_at],
                             ['Page', visit.page_url || visit.page],
                             ['Came from', visit.referrer || 'Direct / unknown'],
-                            ['Time on page', visit.time_on_page !== null && visit.time_on_page !== undefined
-                                ? visit.time_on_page + ' seconds (time the tab was visible)'
-                                : notRecorded],
+                            ['Time on page', visit.time_on_page_label || notRecorded],
                             ['Screen', visit.screen || notRecorded],
                             ['Timezone', visit.timezone || notRecorded],
                             ['Device', visit.device || notRecorded],

@@ -34,6 +34,47 @@ class PageVisit extends Model
         'is_bot',
     ];
 
+    /** When pages started reporting their time on page (js/page-time.js went live, UTC). */
+    public const PAGE_TIME_SINCE = '2026-12-15 05:14:00';
+
+    /** Visits recorded for something that is not a page a person stays on. */
+    public const NOT_A_PAGE = [
+        'African_Expansion_Guide_Download' => 'PDF download',
+        'BRN_Form_Submission' => 'form submission',
+    ];
+
+    /**
+     * Plain explanation of the visit's time on page, including why there is none.
+     */
+    public function timeOnPageLabel(): string
+    {
+        if ($this->time_on_page !== null) {
+            $seconds = (int) $this->time_on_page;
+
+            return $seconds < 1
+                ? 'Under 1 second'
+                : $seconds . ' ' . ($seconds === 1 ? 'second' : 'seconds') . ' (time the tab was visible)';
+        }
+
+        if (isset(self::NOT_A_PAGE[$this->route_name])) {
+            return 'Not applicable (' . self::NOT_A_PAGE[$this->route_name] . ')';
+        }
+
+        if ($this->created_at && $this->created_at->lt(self::PAGE_TIME_SINCE)) {
+            return 'Not recorded (before time tracking started on 15 Dec 2026)';
+        }
+
+        return 'No time: no browser activity (likely automated)';
+    }
+
+    /**
+     * Visits whose page reported back from a real browser (any time on page, even under a second).
+     */
+    public function scopeBrowserConfirmed($query)
+    {
+        return $query->whereNotNull('time_on_page');
+    }
+
     /**
      * Signature that lets a page update only its own visit's time on page.
      */

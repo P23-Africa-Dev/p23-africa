@@ -86,13 +86,26 @@ class AdvancedTrackingController extends Controller
         }
     }
 
+    /**
+     * Time on page reported by js/page-time.js (POST /pv).
+     */
+    public function pageTime(Request $request)
+    {
+        return $this->handleTimeUpdate($request);
+    }
+
     private function handleTimeUpdate(Request $request)
     {
         $visitId = $request->input('visit_id');
-        $timeOnPage = (int) $request->input('time_on_page');
+        $rawTime = $request->input('time_on_page');
+        if (!is_numeric($rawTime)) {
+            return response()->json(['status' => 'ignored']);
+        }
+        $timeOnPage = (int) $rawTime;
 
         // Only the page that owns the visit may report its time (signed id), and only upwards.
-        if (!PageVisit::validTimeSignature($visitId, $request->input('sig')) || $timeOnPage < 1) {
+        // 0 means "under a second": it still shows the page ran in a real browser.
+        if (!PageVisit::validTimeSignature($visitId, $request->input('sig')) || $timeOnPage < 0) {
             return response()->json(['status' => 'ignored']);
         }
 

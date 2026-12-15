@@ -290,6 +290,17 @@ Route::get("/google/calendar/callback", [App\Http\Controllers\ConsultationContro
 
 Route::post("/track-advanced", [\App\Http\Controllers\AdvancedTrackingController::class, "track"])->name("track.advanced");
 
+// Time on page (js/page-time.js). Protected by the per-visit signature instead of the session,
+// so a missing or expired session cookie can't make a real visit lose its time.
+Route::post("/pv", [\App\Http\Controllers\AdvancedTrackingController::class, "pageTime"])
+    ->withoutMiddleware([
+        \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+        \Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class,
+        \App\Http\Middleware\VerifyCsrfToken::class,
+    ])
+    ->middleware("throttle:120,1")
+    ->name("track.page-time");
+
 // Route::get('/', function () {
 //     return view('welcome');
 // });

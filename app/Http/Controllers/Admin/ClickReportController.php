@@ -23,6 +23,7 @@ class ClickReportController extends Controller
         $endDate = $request->get('end_date');
         $pageRoute = $request->get('page_route', 'all');
         $browser = $request->get('browser', 'all');
+        $activity = $request->get('activity', 'all');
         $search = $request->get('search');
 
         // Build the main query for page visits
@@ -46,6 +47,10 @@ class ClickReportController extends Controller
 
         if ($browser !== 'all') {
             $visitsQuery->where('browser', $browser);
+        }
+
+        if ($activity === 'confirmed') {
+            $visitsQuery->browserConfirmed();
         }
 
         if ($search) {
@@ -94,6 +99,7 @@ class ClickReportController extends Controller
             'endDate',
             'pageRoute',
             'browser',
+            'activity',
             'search'
         ));
     }
@@ -116,6 +122,7 @@ class ClickReportController extends Controller
                 : null,
             'timezone' => $record->timezone,
             'time_on_page' => $record->time_on_page,
+            'time_on_page_label' => $record->timeOnPageLabel(),
             'device' => $record->device_type,
             'browser' => trim($record->browser . ' ' . $record->browser_version) ?: null,
             'platform' => trim($record->platform . ' ' . $record->platform_version) ?: null,
@@ -137,6 +144,7 @@ class ClickReportController extends Controller
         $endDate = $request->get('end_date');
         $pageRoute = $request->get('page_route', 'all');
         $browser = $request->get('browser', 'all');
+        $activity = $request->get('activity', 'all');
         $search = $request->get('search');
 
         $visitsQuery = PageVisit::humans();
@@ -158,6 +166,10 @@ class ClickReportController extends Controller
 
         if ($browser !== 'all') {
             $visitsQuery->where('browser', $browser);
+        }
+
+        if ($activity === 'confirmed') {
+            $visitsQuery->browserConfirmed();
         }
 
         if ($search) {
@@ -195,6 +207,7 @@ class ClickReportController extends Controller
                 'Referrer',
                 'Unique Visitor',
                 'Time on Page (seconds)',
+                'Time on Page Note',
                 'Visit Date',
             ]);
 
@@ -213,6 +226,7 @@ class ClickReportController extends Controller
                     $visit->referrer,
                     $visit->is_unique_visitor ? 'Yes' : 'No',
                     $visit->time_on_page,
+                    $visit->timeOnPageLabel(),
                     $visit->created_at->format('Y-m-d H:i:s'),
                 ]);
             }
@@ -262,14 +276,18 @@ class ClickReportController extends Controller
         $filter = $request->get('filter', 'all');
         $startDate = $request->get('start_date');
         $endDate = $request->get('end_date');
+        $activity = $request->get('activity', 'all') === 'confirmed' ? 'confirmed' : 'all';
 
         // Create cache key based on filters
-        $cacheKey = 'analytics_humans_' . md5($filter . $startDate . $endDate);
+        $cacheKey = 'analytics_humans_' . md5($filter . $startDate . $endDate . '|' . $activity);
 
         // Cache analytics for 5 minutes to improve performance
-        return cache()->remember($cacheKey, 300, function () use ($filter, $startDate, $endDate) {
+        return cache()->remember($cacheKey, 300, function () use ($filter, $startDate, $endDate, $activity) {
             $baseQuery = PageVisit::humans();
             $this->applyDateFilters($baseQuery, $filter, $startDate, $endDate);
+            if ($activity === 'confirmed') {
+                $baseQuery->browserConfirmed();
+            }
 
             // Get basic metrics in a single optimized query
             $basicMetrics = $baseQuery
