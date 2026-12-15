@@ -169,12 +169,12 @@ class ContactDraftTest extends TestCase
         $this->assertModelExists($recent);
     }
 
-    public function test_contact_form_shows_the_saving_notice_and_draft_url(): void
+    public function test_contact_form_has_the_draft_url_without_a_saving_notice(): void
     {
         $this->get('/contact')
             ->assertOk()
             ->assertSee('data-draft-url=', false)
-            ->assertSee('We save your answers as you go', false)
+            ->assertDontSee('We save your answers as you go', false)
             ->assertSee('id="cfRestored"', false)
             ->assertSee('id="cfStartOver"', false);
     }

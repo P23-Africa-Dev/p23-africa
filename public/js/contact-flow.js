@@ -198,6 +198,7 @@
         const selected = country.selectedOptions[0] || country.options[country.selectedIndex];
         if (!selected) return;
         document.getElementById('cfDialCode').textContent = country.value;
+        requestAnimationFrame(() => fitDialCode());
         const code = (selected.dataset.flag || 'gb').toLowerCase();
         const flagImg = document.getElementById('cfFlagImage');
         const emoji = document.getElementById('cfFlagEmoji');
@@ -267,7 +268,6 @@
             if (input.validity.valueMissing) return 'Please enter your phone number.';
             if (input.validity.patternMismatch) return 'Please enter a valid phone number (5 to 20 digits).';
         }
-        if (input.name === 'company_name' && input.validity.valueMissing) return 'Please enter your company or brand name.';
         if (input.name === 'role' && input.validity.valueMissing) return 'Please enter your role in the company.';
         if (input.name === 'email') {
             if (input.validity.valueMissing) return 'Please enter your email address.';
@@ -476,14 +476,23 @@
     // Long placeholders: show the longest wording that fits the field at the current width.
     const placeholderFields = [...form.querySelectorAll('[data-placeholders]')];
     const measure = document.createElement('canvas').getContext('2d');
+    // Start the number just after the dial code, so short codes leave more room for the placeholder.
+    function fitDialCode() {
+        const dial = document.getElementById('cfDialCode');
+        if (!dial || !phoneInput || !dial.offsetParent) return;
+        phoneInput.style.paddingLeft = `${Math.ceil(dial.offsetLeft + dial.offsetWidth + 10)}px`;
+        fitPlaceholders();
+    }
     function fitPlaceholders() {
         placeholderFields.forEach(input => {
             const options = input.dataset.placeholders.split('|');
             if (!input.offsetParent) return; // hidden step: fitted when shown
             const style = getComputedStyle(input);
             const available = input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-            measure.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-            const spacing = parseFloat(style.letterSpacing) || 0;
+            const placeholderStyle = getComputedStyle(input, '::placeholder');
+            const placeholderSize = placeholderStyle.fontSize || style.fontSize;
+            measure.font = `${style.fontWeight} ${placeholderSize} ${style.fontFamily}`;
+            const spacing = parseFloat(placeholderStyle.letterSpacing || style.letterSpacing) || 0;
             const fits = text => measure.measureText(text).width + spacing * text.length <= available;
             input.placeholder = options.find(fits) || options[options.length - 1];
         });
@@ -491,9 +500,9 @@
     let fitFrame = null;
     window.addEventListener('resize', () => {
         if (fitFrame) cancelAnimationFrame(fitFrame);
-        fitFrame = requestAnimationFrame(fitPlaceholders);
+        fitFrame = requestAnimationFrame(fitDialCode);
     });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPlaceholders).catch(() => {});
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitDialCode).catch(() => {});
 
     // Refill answers saved earlier in this browser (not when the server sent the form back with errors).
     const restoreAnswers = () => {
