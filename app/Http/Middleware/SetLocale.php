@@ -21,6 +21,7 @@ class SetLocale
             $request->route()?->forgetParameter('locale');
         } else {
             App::setLocale('en');
+            URL::defaults(['locale' => null]);
         }
 
         return $next($request);

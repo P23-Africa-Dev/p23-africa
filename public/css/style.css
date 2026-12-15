@@ -1,7 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
-
 @font-face {
     font-family: "IvyOra Text";
+    font-display: swap;
     src: url("../fonts/IvyOraText-Bold.eot");
     src: local("IvyOra Text Bold"), local("IvyOraText-Bold"),
         url("../fonts/IvyOraText-Bold.eot?#iefix") format("embedded-opentype"),
@@ -10,74 +9,76 @@
         url("../fonts/IvyOraText-Bold.ttf") format("truetype");
 }
 @font-face {
-    font-family: "GT Walsheim Pro"; /* Name your font family */
-
+    font-family: "GT Walsheim Pro";
+    font-display: swap;
     src: url("../fonts/gt-walsheim-pro/GTWalsheimPro-Regular.woff2")
             format("woff2"),
         url("../fonts/gt-walsheim-pro/GTWalsheimPro-Regular.woff")
-            format("woff"); /* Adjust file names and paths as needed */
+            format("woff");
 }
 
 @font-face {
-    font-family: "GT Walsheim Con"; /* Name your font family */
-
+    font-family: "GT Walsheim Con";
+    font-display: swap;
     src: url("../fonts/gt-walsheim-pro/GTWalsheimPro-CondensedRegular.woff2")
             format("woff2"),
         url("../fonts/gt-walsheim-pro/GTWalsheimPro-Regular.woff")
-            format("woff"); /* Adjust file names and paths as needed */
+            format("woff");
 }
 
 @font-face {
     font-family: "GT Walsheim Trial Cn Th";
     font-style: normal;
     font-weight: normal;
+    font-display: swap;
     src: local("GT Walsheim Trial Cn Th"),
         url("../fonts/gt-trials/GT-Walsheim-Condensed-Thin-Trial-BF651b7fc72dc1c.woff")
             format("woff");
 }
 
 @font-face {
-    font-family: "GT Walsheim Bold"; /* Name your font family */
-
+    font-family: "GT Walsheim Bold";
+    font-display: swap;
     src: url("../fonts/gt-walsheim-pro/GTWalsheimPro-Black.woff2")
             format("woff2"),
-        url("../fonts/gt-walsheim-pro/GTWalsheimPro-Black.woff") format("woff"); /* Adjust file names and paths as needed */
+        url("../fonts/gt-walsheim-pro/GTWalsheimPro-Black.woff") format("woff");
 }
 @font-face {
-    font-family: "GT Walsheim Black"; /* Name your font family */
-
+    font-family: "GT Walsheim Black";
+    font-display: swap;
     src: url("../fonts/gt-walsheim-pro/GTWalsheimPro-Bold.woff2")
             format("woff2"),
         url("../fonts/gt-walsheim-pro/GTWalsheimPro-Regular.woff")
-            format("woff"); /* Adjust file names and paths as needed */
+            format("woff");
 }
 @font-face {
-    font-family: "GT Walsheim ConB"; /* Name your font family */
-
+    font-family: "GT Walsheim ConB";
+    font-display: swap;
     src: url("../fonts/gt-walsheim-pro/GTWalsheimPro-CondensedBold.woff2")
             format("woff2"),
         url("../fonts/gt-walsheim-pro/GTWalsheimPro-CondensedBold.woff")
-            format("woff"); /* Adjust file names and paths as needed */
+            format("woff");
 }
 
 @font-face {
-    font-family: "IvyOraText BoldItalic"; /* Name your font family */
-
+    font-family: "IvyOraText BoldItalic";
+    font-display: swap;
     src: url("../fonts/ivyora-text/IvyOraText-BoldItalic.woff2") format("woff2"),
-        url("../fonts/ivyora-text/IvyOraText-BoldItalic.woff") format("woff"); /* Adjust file names and paths as needed */
+        url("../fonts/ivyora-text/IvyOraText-BoldItalic.woff") format("woff");
 }
 @font-face {
-    font-family: "IvyOra Text"; /* Name your font family */
-
+    font-family: "IvyOra Text";
+    font-display: swap;
     src: url("../fonts/ivyora-text/IvyOraText-RegularItalic.woff2")
             format("woff2"),
-        url("../fonts/ivyora-text/IvyOraText-RegularItalic.woff") format("woff"); /* Adjust file names and paths as needed */
+        url("../fonts/ivyora-text/IvyOraText-RegularItalic.woff") format("woff");
 }
 
 @font-face {
     font-family: "GT Walsheim Trial Cn Lt";
     font-style: normal;
     font-weight: normal;
+    font-display: swap;
     src: local("GT Walsheim Trial Cn Lt"),
         url("../fonts/gt-trials/GT-Walsheim-Condensed-Light-Trial-BF651b7fc73810c.woff")
             format("woff");
@@ -87,33 +88,35 @@
     font-family: "GT Walsheim Trial Cn Rg";
     font-style: normal;
     font-weight: normal;
+    font-display: swap;
     src: local("GT Walsheim Trial Cn Rg"),
         url("../fonts/gt-trials/GT-Walsheim-Condensed-Regular-Trial-BF651b7fc730eb2.woff")
             format("woff");
 }
 
 @font-face {
-    font-family: "GT Walsheim ProCB"; /* Name your font family */
-
+    font-family: "GT Walsheim ProCB";
+    font-display: swap;
     src: url("../fonts/gt-walsheim-pro/GTWalsheimPro-CondensedBlack.woff2")
             format("woff2"),
         url("../fonts/gt-walsheim-pro/GTWalsheimPro-CondensedBlack.woff")
-            format("woff"); /* Adjust file names and paths as needed */
+            format("woff");
 }
 
 @font-face {
-    font-family: "GT Walsheim Con"; /* Name your font family */
-
+    font-family: "GT Walsheim Con";
+    font-display: swap;
     src: url("../fonts/gt-walsheim-pro/GTWalsheimPro-CondensedRegular.woff2")
             format("woff2"),
         url("../fonts/gt-walsheim-pro/GTWalsheimPro-Regular.woff")
-            format("woff"); /* Adjust file names and paths as needed */
+            format("woff");
 }
 
 @font-face {
     font-family: "GT Walsheim Trial Cn Md";
     font-style: normal;
     font-weight: normal;
+    font-display: swap;
     src: local("GT Walsheim Trial Cn Md"),
         url("../fonts/gt-trials/GT-Walsheim-Condensed-Medium-Trial-BF651b7fc70de01.woff")
             format("woff");
@@ -125,7 +128,17 @@
     box-sizing: border-box;
 }
 html {
-    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+}
+@media (hover: hover) and (pointer: fine) {
+    html {
+        scroll-behavior: smooth;
+    }
+}
+body {
+    overflow-x: clip;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
 }
 .scroll-offset {
     /* padding-top: 130px;      space above */
@@ -192,14 +205,19 @@ h3 {
     background-color: #fff;
     z-index: 1050;
     box-shadow: -2px 0 5px rgba(0, 0, 0, 0.3);
-    transition: right 0.3s ease-in-out;
+    transition: right 0.3s ease-in-out, visibility 0.3s ease-in-out;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     padding: 20px;
     border-radius: 10px;
+    visibility: hidden;
+    pointer-events: none;
 }
 
 .sidebar.active {
     right: 0;
+    visibility: visible;
+    pointer-events: auto;
 }
 
 .submenu {
@@ -626,6 +644,7 @@ section.visible{
     height: 500px;
     overflow: hidden;
     width: 100%;
+    touch-action: pan-y;
 }
 .column {
     display: flex;
@@ -633,6 +652,7 @@ section.visible{
     gap: 20px;
     white-space: nowrap;
     animation: scroll 20s reverse infinite;
+    will-change: transform;
 }
 .column2 {
     position: relative;
@@ -641,6 +661,7 @@ section.visible{
     gap: 20px;
     white-space: nowrap;
     animation: scroll 20s linear infinite;
+    will-change: transform;
 }
 
 .column:nth-child(3) {
@@ -650,6 +671,11 @@ section.visible{
     animation-direction: reverse;
 }
 
+.column picture,
+.column2 picture {
+    display: block;
+    width: 100%;
+}
 .column img {
     width: 100%;
     border-radius: 15px;
@@ -676,8 +702,8 @@ section.visible{
 
 @media screen and (max-width: 400px) {
     .animated-images {
-        grid-template-columns: repeat(2, 165px) !important;
-        gap: 20px;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px;
     }
     .hero-text h1 {
         font-size: 33px !important;
@@ -702,8 +728,8 @@ section.visible{
         transition: transform 0.3s ease;
     }
     .animated-images {
-        grid-template-columns: repeat(2, 190px);
-        gap: 20px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
     }
     .hero {
         display: block;

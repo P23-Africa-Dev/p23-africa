@@ -1,16 +1,18 @@
 @extends('layouts.brn-layout')
-@section('title', 'NOELHQ Interest Form | P23 Africa')
+@section('title', __('brn.form_title'))
 
 @section('meta')
     <meta name="description"
-        content="Join an exclusive referral network designed for industry leaders who value trusted relationships and measurable growth.">
+        content="{{ __('brn.form_meta') }}">
     <meta name="keywords"
-        content="Join an exclusive referral network designed for industry leaders who value trusted relationships and measurable growth.">
+        content="{{ __('brn.meta_keywords') }}">
     <meta name="author" content="Nurudeen O. Daniju">
     <meta name="generator"
-        content="Join an exclusive referral network designed for industry leaders who value trusted relationships and measurable growth | P23 Africa">
-    {{-- <!--<meta property="og:image" content="{{ asset('images/brn-form-meta.png') }}">--> --}}
-    {{-- <meta property="og:image" content="{{ asset('images/noel-thumbnail.png') }}"> --}}
+        content="{{ __('brn.form_title') }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:title" content="{{ __('brn.form_title') }}">
+    <meta property="og:description" content="{{ __('brn.form_meta') }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 @endsection
 

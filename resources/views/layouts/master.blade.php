@@ -15,24 +15,36 @@
     @yield('meta')
     @include('partials.hreflang')
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/navbar-v2.css') }}?v={{ filemtime(public_path('css/navbar-v2.css')) }}">
-    <script src="https://kit.fontawesome.com/3df60fe6e2.js" crossorigin="anonymous"></script>
+    <script src="https://kit.fontawesome.com/3df60fe6e2.js" crossorigin="anonymous" defer></script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet"
         crossorigin="anonymous">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet"></noscript>
 
     <link
-        href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
-        rel="stylesheet" />
+        href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Montserrat:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap"
+        rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Montserrat:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap"
+            rel="stylesheet" />
+    </noscript>
 
-    {{-- <script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.8.3/jquery.min.js"></script> --}}
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    @hasSection('defer_jquery')
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js" defer></script>
+    @else
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    @endif
 
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
 
-    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    @stack('head-scripts')
 
 
     <style>
@@ -94,134 +106,81 @@
     @endif
 
 
-    {{-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> --}}
-    <script src="{{ asset('js/script.js') }}?v=2"></script>
-    <script src="{{ asset('js/master.js') }}"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous">
+    <script src="{{ asset('js/script.js') }}?v=2" defer></script>
+    <script src="{{ asset('js/master.js') }}" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous" defer>
     </script>
 
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js" defer></script>
 
 
     <script>
-        let isScrolled = false;
-
-        // Scroll detection
-        $(window).scroll(function() {
-            const scroll = $(window).scrollTop();
-
-            if (scroll > 100) {
-                $('#navbar').addClass('bg-scrolling');
-                isScrolled = true;
-            } else {
-                $('#navbar').removeClass('bg-scrolling');
-                isScrolled = false;
-                $('#nav .nav-link').removeClass('active-custom');
-            }
-        });
-
-        // Menu click handler (bound once)
-        $('#nav .nav-link').on('click', function(e) {
-            if (isScrolled) {
-                $('#nav .nav-link').removeClass('active-custom');
-                $(this).addClass('active-custom');
-            }
-        });
-
-
-
-        // ANIMATE ON SCROLL
         document.addEventListener("DOMContentLoaded", () => {
-            const sections = document.querySelectorAll(".animate-on-scroll");
+            let isScrolled = false;
+            const navbar = document.getElementById('navbar');
+            const navLinks = document.querySelectorAll('#nav .nav-link');
 
-            const observer = new IntersectionObserver((entries, observer) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add("visible");
-                        observer.unobserve(entry
-                            .target); // Remove this line if you want the animation again on scroll
+            if (navbar) {
+                window.addEventListener('scroll', () => {
+                    const scroll = window.scrollY || document.documentElement.scrollTop;
+                    if (scroll > 100) {
+                        navbar.classList.add('bg-scrolling');
+                        isScrolled = true;
+                    } else {
+                        navbar.classList.remove('bg-scrolling');
+                        isScrolled = false;
+                        navLinks.forEach((link) => link.classList.remove('active-custom'));
+                    }
+                }, { passive: true });
+            }
+
+            navLinks.forEach((link) => {
+                link.addEventListener('click', () => {
+                    if (isScrolled) {
+                        navLinks.forEach((l) => l.classList.remove('active-custom'));
+                        link.classList.add('active-custom');
                     }
                 });
-            }, {
-                threshold: 0.2
             });
 
-            sections.forEach(section => {
-                observer.observe(section);
-            });
-        });
+            // ANIMATE ON SCROLL (below-the-fold sections only)
+            const sections = document.querySelectorAll(".animate-on-scroll");
+            if (sections.length) {
+                const observer = new IntersectionObserver((entries, obs) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add("visible");
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.2 });
 
+                sections.forEach(section => observer.observe(section));
+            }
 
-        gsap.registerPlugin(ScrollTrigger);
+            if (window.gsap && window.ScrollTrigger && document.querySelector('.network-content')) {
+                gsap.registerPlugin(ScrollTrigger);
 
-        const networkTimeline = gsap.timeline({
-            scrollTrigger: {
-                trigger: ".network-content",
-                start: "top 50%",
-                toggleActions: "restart none restart none",
+                const networkTimeline = gsap.timeline({
+                    scrollTrigger: {
+                        trigger: ".network-content",
+                        start: "top 50%",
+                        toggleActions: "restart none restart none",
+                    }
+                });
+
+                networkTimeline.fromTo(
+                    ".left-card-image", { x: -220, opacity: 0 }, { x: 0, opacity: 1, duration: 2.5, ease: "power3.out" }
+                );
+                networkTimeline.fromTo(
+                    ".right-card-image", { x: 220, opacity: 0 }, { x: 0, opacity: 1, duration: 2.5, ease: "power3.out" }, "<"
+                );
+                networkTimeline.fromTo(
+                    ".network-content-top", { opacity: 0 }, { opacity: 1, duration: 0.4, delay: 1, ease: "power2.out" }, "<"
+                );
             }
         });
-
-        /* LEFT CARD */
-        networkTimeline.fromTo(
-            ".left-card-image", {
-                x: -220,
-                opacity: 0
-            }, {
-                x: 0,
-                opacity: 1,
-                duration: 2.5, 
-                ease: "power3.out"
-            }
-        );
-
-        /* RIGHT CARD */
-        networkTimeline.fromTo(
-            ".right-card-image", {
-                x: 220,
-                opacity: 0
-            }, {
-                x: 0,
-                opacity: 1,
-                duration: 2.5, 
-                ease: "power3.out"
-            },
-            "<" 
-        );
-
-        /* NETWORK CONTENT TOP (FADE IN WITH CARDS) */
-        networkTimeline.fromTo(
-            ".network-content-top", {
-                opacity: 0
-            }, {
-                opacity: 1,
-                duration: 0.4, 
-                delay: 1,
-                ease: "power2.out"
-            },
-            "<" 
-        );
-
-
-
-
-
-        // $(document).ready(function() {
-        //     function animateOnScroll() {
-        //         $('.animate-on-scroll').each(function() {
-        //             var elementTop = $(this).offset().top;
-        //             var windowBottom = $(window).scrollTop() + $(window).height();
-
-        //             if (elementTop < windowBottom - 50) {
-        //                 $(this).addClass('visible');
-        //             }
-        //         });
-        //     }
-
-        //     animateOnScroll(); // Initial check
-        //     $(window).on('scroll', animateOnScroll); // On scroll
-        // });
     </script>
     @include('partials.scroll-reveal')
 </body>
