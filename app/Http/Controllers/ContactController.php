@@ -33,7 +33,7 @@ class ContactController extends Controller
     {
         $rules = [
             'name' => 'required|string|max:255',
-            'company_name' => 'required|string|max:255',
+            'company_name' => 'nullable|string|max:255',
             'email' => 'required|email|max:255',
             'phone' => 'required|string|max:20',
             'country_code' => 'required|string|max:10',
@@ -464,7 +464,7 @@ class ContactController extends Controller
             // Sanitize all inputs
             $sanitizedData = [
                 'name' => strip_tags($validated['name']),
-                'company_name' => strip_tags($validated['company_name']),
+                'company_name' => strip_tags((string) ($validated['company_name'] ?? '')) ?: null,
                 'email' => filter_var($validated['email'], FILTER_SANITIZE_EMAIL),
                 'phone' => strip_tags($validated['phone']),
                 'country_code' => strip_tags($validated['country_code']),

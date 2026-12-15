@@ -7,8 +7,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="description" content="Tell P23 Africa about your business, your expansion plans, and the support you need. Start a conversation with our team.">
 <link rel="stylesheet" href="{{ asset('css/services-new.css') }}">
-<link rel="stylesheet" href="{{ asset('css/contact-flow.css') }}?v=14">
-<script src="{{ asset('js/contact-flow.js') }}?v=14" defer></script>
+<link rel="stylesheet" href="{{ asset('css/contact-flow.css') }}?v=18">
+<script src="{{ asset('js/contact-flow.js') }}?v=18" defer></script>
 @endsection
 @section('content')
 @php
@@ -32,7 +32,6 @@
                                             </div>
             <h1 id="cfTitle" tabindex="-1">Business Overview</h1>
             <p id="cfDescription">First, let’s get to know you and your business so we can better understand how to support you.</p>
-            <p class="cf-required-note"><span class="cf-req" aria-hidden="true">*</span> Required</p>
             <p class="cf-restored" id="cfRestored" role="status" hidden>Welcome back! We've filled in the answers you gave before. <button type="button" id="cfStartOver">Start over</button></p>
         </header>
         <div id="cfStatus" class="cf-alert" role="status" aria-live="polite" @if (!session('success') && !session('error') && !$errors->any()) hidden @endif>
@@ -59,13 +58,13 @@
                                     @endforeach
                                 </select>
                                     </div>
-                            <div class="cf-phone-number"><span id="cfDialCode" aria-hidden="true">+44</span><label class="cf-sr-only" for="cfPhone">Phone Number (WhatsApp preferred)</label><input type="tel" id="cfPhone" name="phone" placeholder="WhatsApp number (preferred)" data-placeholders="WhatsApp number (preferred)|WhatsApp no. (preferred)|WhatsApp number|WhatsApp no." autocomplete="tel-national" maxlength="20" pattern="[0-9 \(\)+\-]{5,20}" required value="{{ old('phone') }}" aria-describedby="error-phone"></div>
+                            <div class="cf-phone-number"><span id="cfDialCode" aria-hidden="true">+44</span><label class="cf-sr-only" for="cfPhone">Phone Number (WhatsApp preferred)</label><input type="tel" id="cfPhone" name="phone" placeholder="WhatsApp number (preferred)" data-placeholders="WhatsApp number (preferred)|WhatsApp no. (preferred)|WhatsApp (preferred)|Phone number" autocomplete="tel-national" maxlength="20" pattern="[0-9 \(\)+\-]{5,20}" required value="{{ old('phone') }}" aria-describedby="error-phone"></div>
                                         </div>
                         <span class="cf-error" id="error-phone">@error('phone'){{ $message }}@enderror @error('country_code'){{ $message }}@enderror</span>
                                         </div>
-                    <div class="cf-field cf-required">
-                        <label for="cfCompany" class="cf-sr-only">Company/Brand Name</label>
-                        <input id="cfCompany" name="company_name" autocomplete="organization" placeholder="Company/Brand Name" maxlength="255" required value="{{ old('company_name') }}" aria-describedby="error-company_name">
+                    <div class="cf-field">
+                        <label for="cfCompany" class="cf-sr-only">Company/Brand Name (optional)</label>
+                        <input id="cfCompany" name="company_name" autocomplete="organization" placeholder="Company/Brand Name (optional)" maxlength="255" value="{{ old('company_name') }}" aria-describedby="error-company_name">
                         <span class="cf-error" id="error-company_name">@error('company_name'){{ $message }}@enderror</span>
                                 </div>
                             </div>
@@ -94,7 +93,6 @@
                     <input id="cfRole" name="role" autocomplete="organization-title" placeholder="Role in the Company (optional)" data-placeholders="Role in the Company (optional)|Your role (optional)" maxlength="255" value="{{ old('role') }}" aria-describedby="error-role">
                     <span class="cf-error" id="error-role">@error('role'){{ $message }}@enderror</span>
                             </div>
-                <p class="cf-save-note">We save your answers as you go, so our team can help if you don't finish.</p>
             </fieldset>
             <fieldset class="cf-step cf-needs" data-step="2" hidden>
                 <legend class="cf-sr-only">What do you need</legend>
