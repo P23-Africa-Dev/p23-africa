@@ -23,7 +23,8 @@ class AfricanExpansionGuideTrackingTest extends TestCase
     {
         $this->assertFileExists(public_path('documents/African.pdf'));
 
-        $response = $this->get(route('lead-magnets.african-expansion.guide'));
+        $response = $this->withHeader('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36')
+            ->get(route('lead-magnets.african-expansion.guide'));
 
         $response->assertOk();
         $response->assertHeader('content-type', 'application/pdf');

@@ -17,6 +17,10 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use App\Services\ContactLeadAssessment;
 use App\Services\GoogleCalendarService;
+use App\Support\AssessmentToken;
+use App\Support\BotDetector;
+use App\Models\ContactFunnelEvent;
+use App\Models\ContactDraft;
 use Carbon\Carbon;
 
 class ContactController extends Controller
@@ -41,15 +45,16 @@ class ContactController extends Controller
         if ($stepped) {
             // contact-v2 (and shared stepped fields): match CONTACT_FLOWS_PAYLOADS.md
             $rules['phone'] = ['required', 'string', 'min:5', 'max:20', 'regex:/^[0-9 ()+\-]{5,20}$/'];
-            $rules['budget_range'] = 'required|numeric|min:0|max:2147483647';
+            // Budget is optional: left blank means "not sure yet" and routes to a discovery call.
+            $rules['budget_range'] = 'nullable|numeric|min:0|max:2147483647';
             $rules += [
-                'role' => 'required|string|max:255',
+                'role' => 'nullable|string|max:255',
                 'industry' => ['required', Rule::in(config('contact.industries'))],
-                'company_website' => 'required|string|max:2048',
+                'company_website' => 'nullable|string|max:2048',
                 'business_description' => 'nullable|string|max:1000',
                 'selected_services' => 'required|array|min:1|max:5',
                 'selected_services.*' => ['required', 'string', 'distinct', Rule::in(config('contact.services'))],
-                'expansion_markets' => 'required|array|min:1|max:10',
+                'expansion_markets' => 'nullable|array|max:10',
                 'expansion_markets.*' => 'required|string|max:100|distinct',
                 'referral_source' => ['required', Rule::in(config('contact.referral_sources'))],
                 'referral_other' => 'nullable|required_if:referral_source,Other|string|max:255',
@@ -147,6 +152,167 @@ class ContactController extends Controller
             return true;
         } catch (\Exception $e) {
             return false;
+        }
+    }
+
+    /**
+     * A fresh CSRF token, so an enquiry typed into a long-open tab can still be sent.
+     */
+    public function freshToken(Request $request)
+    {
+        return response()->json(['token' => csrf_token()])
+            ->header('Cache-Control', 'no-store, private');
+    }
+
+    /**
+     * Record one contact-form funnel step (viewed, step_2, step_3, submit_clicked, failed).
+     * "saved" is only ever recorded by the server after a successful insert.
+     */
+    public function funnelEvent(Request $request)
+    {
+        $event = (string) $request->input('event');
+        if (!BotDetector::isBot($request) && $event !== 'saved') {
+            ContactFunnelEvent::record($request->input('flow_id'), $event, $request->filled('detail') ? (string) $request->input('detail') : null);
+        }
+
+        return response()->noContent();
+    }
+
+    /**
+     * Save the answers of the slides a visitor has moved past. Not an enquiry:
+     * it only becomes one when the form is actually sent. Always returns 204.
+     */
+    public function saveDraft(Request $request)
+    {
+        if (BotDetector::isBot($request)) {
+            return response()->noContent();
+        }
+
+        $validator = Validator::make($request->all(), [
+            'draft_key' => ['required', 'uuid'],
+            'flow_id' => ['nullable', 'string', 'max:64'],
+            'reached_step' => ['required', 'integer', 'between:1,3'],
+            'send_attempted' => ['nullable', 'boolean'],
+            'send_failed' => ['nullable', 'boolean'],
+            'name' => ['nullable', 'string', 'max:255'],
+            'country_code' => ['nullable', 'string', 'max:10'],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'company_name' => ['nullable', 'string', 'max:255'],
+            'email' => ['nullable', 'string', 'max:255'],
+            'company_website' => ['nullable', 'string', 'max:255'],
+            'role' => ['nullable', 'string', 'max:255'],
+            'industry' => ['nullable', 'string', 'max:255'],
+            'selected_services' => ['nullable', 'array', 'max:20'],
+            'selected_services.*' => ['nullable', 'string', 'max:255'],
+            'message' => ['nullable', 'string', 'max:5000'],
+            'expansion_markets' => ['nullable', 'array', 'max:10'],
+            'expansion_markets.*' => ['nullable', 'string', 'max:100'],
+            'referral_source' => ['nullable', 'string', 'max:255'],
+            'referral_other' => ['nullable', 'string', 'max:255'],
+            'start_timeline' => ['nullable', 'string', 'max:255'],
+            'budget_range' => ['nullable', 'numeric', 'min:0', 'max:2147483647'],
+            'additional_notes' => ['nullable', 'string', 'max:5000'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->noContent();
+        }
+
+        $data = $validator->validated();
+        $reached = (int) $data['reached_step'];
+
+        try {
+            $draft = ContactDraft::firstOrNew(['draft_key' => $data['draft_key']]);
+            if ($draft->isSubmitted()) {
+                return response()->noContent();
+            }
+
+            // Only slides the visitor has moved past (or all three when Send was clicked).
+            $answers = is_array($draft->answers) ? $draft->answers : [];
+            $lastSlide = !empty($data['send_attempted']) ? 3 : min(2, $reached - 1);
+            foreach (ContactDraft::STEP_FIELDS as $step => $fields) {
+                if ($step > $lastSlide) {
+                    continue;
+                }
+                $values = [];
+                foreach ($fields as $field) {
+                    if (array_key_exists($field, $data)) {
+                        $values[$field] = is_array($data[$field]) ? array_values(array_filter($data[$field], fn ($v) => $v !== null && $v !== '')) : $data[$field];
+                    }
+                }
+                $answers['step_' . $step] = $values;
+            }
+
+            if ($answers === []) {
+                return response()->noContent();
+            }
+
+            $slideOne = $answers['step_1'] ?? [];
+            $now = now();
+            $previous = (int) ($draft->reached_step ?? 1);
+            $newReached = max($previous, $reached, !empty($data['send_attempted']) ? 3 : 1);
+
+            $draft->fill([
+                'status' => ContactDraft::STATUS_IN_PROGRESS,
+                'answers' => $answers,
+                'reached_step' => $newReached,
+                'name' => $slideOne['name'] ?? $draft->name,
+                'email' => isset($slideOne['email']) ? mb_strtolower(trim($slideOne['email'])) : $draft->email,
+                'phone' => $slideOne['phone'] ?? $draft->phone,
+                'country_code' => $slideOne['country_code'] ?? $draft->country_code,
+                'company_name' => $slideOne['company_name'] ?? $draft->company_name,
+                'flow_id' => $data['flow_id'] ?? $draft->flow_id,
+                'ip_address' => $request->ip(),
+                'user_agent' => mb_substr((string) $request->userAgent(), 0, 1000),
+                'locale' => app()->getLocale(),
+                'last_activity_at' => $now,
+            ]);
+
+            if ($newReached >= 2 && !$draft->step_2_at) {
+                $draft->step_2_at = $now;
+            }
+            if ($newReached >= 3 && !$draft->step_3_at) {
+                $draft->step_3_at = $now;
+            }
+            if (!empty($data['send_attempted'])) {
+                $draft->send_attempted_at = $now;
+            }
+            if (array_key_exists('send_failed', $data) && $data['send_failed'] !== null) {
+                $draft->send_failed = (bool) $data['send_failed'];
+            }
+
+            $draft->save();
+
+            // A save that arrives after the enquiry was already sent must not reopen it.
+            if (!empty($data['send_attempted'])) {
+                $draft->closeIfSubmittedByEmail();
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Contact draft could not be saved', ['error' => $e->getMessage()]);
+        }
+
+        return response()->noContent();
+    }
+
+    private function closeDraft(?string $draftKey, ContactSubmission $submission): void
+    {
+        try {
+            if (is_string($draftKey) && Str::isUuid($draftKey)) {
+                $draft = ContactDraft::where('draft_key', $draftKey)->first();
+                if ($draft && !$draft->isSubmitted()) {
+                    $draft->markSubmitted($submission);
+                }
+            }
+
+            if ($submission->email) {
+                ContactDraft::query()
+                    ->incomplete()
+                    ->whereRaw('LOWER(email) = ?', [mb_strtolower($submission->email)])
+                    ->get()
+                    ->each(fn (ContactDraft $draft) => $draft->markSubmitted($submission));
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Contact draft could not be closed', ['error' => $e->getMessage()]);
         }
     }
 
@@ -304,7 +470,9 @@ class ContactController extends Controller
                 'country_code' => strip_tags($validated['country_code']),
                 'services' => $services,
                 'message' => strip_tags($validated['message']),
-                'budget_range' => $stepped ? (float) $validated['budget_range'] : null,
+                'budget_range' => $stepped
+                    ? (isset($validated['budget_range']) && $validated['budget_range'] !== '' ? (float) $validated['budget_range'] : null)
+                    : ($validated['budget_range'] ?? null),
                 'locale' => app()->getLocale(),
                 'ip_address' => $request->ip(),
                 'user_agent' => $request->userAgent(),
@@ -324,6 +492,7 @@ class ContactController extends Controller
                 $outcome = app(ContactLeadAssessment::class)->evaluate($validated);
                 $sanitizedData['project_details'] += [
                     'budget_currency' => config('contact.budget_currency', 'GBP'),
+                    'budget_unspecified' => $sanitizedData['budget_range'] === null,
                     'assessment_outcome' => $outcome['route'],
                     'assessment_result' => $outcome,
                     'assessment_fingerprint' => $assessmentFingerprint,
@@ -350,10 +519,7 @@ class ContactController extends Controller
                     $contactSubmission = ContactSubmission::create($fallbackData);
                     $contactSubmission->project_details = $sanitizedData['project_details'] ?? null;
                 } catch (\Throwable $fallbackError) {
-                    Log::error('Fallback ContactSubmission::create failed, using in-memory submission', [
-                        'error' => $fallbackError->getMessage(),
-                    ]);
-                    $contactSubmission = (new ContactSubmission())->forceFill($sanitizedData);
+                    return $this->unsavedSubmissionResponse($request, $requestId, $sanitizedData, $fallbackError, $submissionKey ?? null, $cacheHealthy ?? false);
                 }
             }
 
@@ -366,6 +532,11 @@ class ContactController extends Controller
                     $this->buildAssessmentStateFromSubmission($contactSubmission, $outcome['route'])
                 );
                 $outcome = $this->attachAssessmentTokenToOutcome($outcome, $contactSubmission);
+            }
+
+            if ($contactSubmission->exists) {
+                ContactFunnelEvent::record($request->input('flow_id'), 'saved');
+                $this->closeDraft($request->input('draft_key'), $contactSubmission);
             }
 
             // Send notification to admins
@@ -437,9 +608,40 @@ class ContactController extends Controller
     }
 
     /**
-     * Send emails for completed submissions
-     * Emails are queued for async processing - no locking needed
+     * Both database inserts failed: keep the enquiry by emailing it to the team,
+     * and tell the visitor honestly that it was not sent.
      */
+    private function unsavedSubmissionResponse(Request $request, string $requestId, array $data, \Throwable $error, ?string $submissionKey, bool $cacheHealthy)
+    {
+        if ($submissionKey && $cacheHealthy) {
+            Cache::forget($submissionKey);
+        }
+
+        Log::critical('Contact submission could not be saved to the database', [
+            'request_id' => $requestId,
+            'email' => $data['email'] ?? null,
+            'error' => $error->getMessage(),
+        ]);
+
+        try {
+            Mail::to('contact@p23africa.com')->send(new ContactFormMail(array_merge($data, [
+                'not_saved' => true,
+            ])));
+        } catch (\Throwable $mailError) {
+            Log::critical('Rescue email for unsaved contact submission failed', [
+                'request_id' => $requestId,
+                'error' => $mailError->getMessage(),
+            ]);
+        }
+
+        $message = 'We could not send your enquiry right now. Please try again in a moment, or email contact@p23africa.com.';
+        if ($request->expectsJson()) {
+            return response()->json(['success' => false, 'message' => $message], 503);
+        }
+
+        return redirect()->back()->withInput()->with('error', $message);
+    }
+
     /**
      * Append ?assessment=<token> for consultation/discovery so clients can resume without session.
      */
@@ -471,6 +673,7 @@ class ContactController extends Controller
 
         return [
             'outcome' => $route,
+            'submission_id' => $submission->id,
             'name' => (string) $submission->name,
             'company_name' => (string) $submission->company_name,
             'email' => (string) $submission->email,
@@ -478,7 +681,7 @@ class ContactController extends Controller
             'country_code' => (string) ($submission->country_code ?? '+44'),
             'services' => is_array($submission->services) ? $submission->services : [],
             'message' => Str::limit((string) $submission->message, 400, ''),
-            'budget_range' => (float) ($submission->budget_range ?? 0),
+            'budget_range' => $submission->budget_range === null ? null : (float) $submission->budget_range,
             'project_details' => [
                 'role' => $details['role'] ?? '',
                 'industry' => $details['industry'] ?? 'Not specified',
@@ -497,32 +700,12 @@ class ContactController extends Controller
 
     private function encodeAssessmentState(ContactSubmission $submission, string $route, ?array $slot = null): string
     {
-        $state = $this->buildAssessmentStateFromSubmission($submission, $route, $slot);
-        $json = json_encode($state);
-
-        return rtrim(strtr(base64_encode($json ?: '{}'), '+/', '-_'), '=');
+        return AssessmentToken::encode($this->buildAssessmentStateFromSubmission($submission, $route, $slot));
     }
 
     private function decodeAssessmentToken(?string $token): ?array
     {
-        if (!is_string($token) || trim($token) === '') {
-            return null;
-        }
-
-        $padded = strtr($token, '-_', '+/');
-        $mod = strlen($padded) % 4;
-        if ($mod > 0) {
-            $padded .= str_repeat('=', 4 - $mod);
-        }
-
-        $decoded = base64_decode($padded, true);
-        if ($decoded === false) {
-            return null;
-        }
-
-        $data = json_decode($decoded, true);
-
-        return is_array($data) ? $data : null;
+        return AssessmentToken::decode($token);
     }
 
     /**
@@ -564,12 +747,36 @@ class ContactController extends Controller
         }
 
         $evaluatedRoute = app(ContactLeadAssessment::class)->evaluate([
-            'budget_range' => $state['budget_range'] ?? 0,
+            'budget_range' => $state['budget_range'] ?? null,
         ])['route'];
         $stateRoute = $state['outcome'] ?? $evaluatedRoute;
 
         if ($stateRoute !== $route || $evaluatedRoute !== $route) {
             return null;
+        }
+
+        // A signed token from an enquiry that is already saved: reuse that row instead of creating a duplicate.
+        if (!empty($state['submission_id'])) {
+            $existing = null;
+            try {
+                $existing = ContactSubmission::find($state['submission_id']);
+            } catch (\Throwable $e) {
+                $existing = null;
+            }
+            if ($existing && strcasecmp((string) $existing->email, (string) ($state['email'] ?? '')) === 0) {
+                $details = is_array($existing->project_details) ? $existing->project_details : [];
+                if (!empty($state['project_details']['preferred_slot']) && empty($details['preferred_slot'])) {
+                    $details['preferred_slot'] = $state['project_details']['preferred_slot'];
+                    $existing->project_details = $details;
+                }
+                $request->session()->put('contact_assessment_id', $existing->id);
+                $request->session()->put('contact_assessment_state', $this->buildAssessmentStateFromSubmission($existing, $route, $details['preferred_slot'] ?? null));
+                if (!empty($details['preferred_slot']) && !$request->session()->has('contact_consultation_slot')) {
+                    $request->session()->put('contact_consultation_slot', $details['preferred_slot']);
+                }
+
+                return $existing;
+            }
         }
 
         $projectDetails = is_array($state['project_details'] ?? null) ? $state['project_details'] : [
@@ -595,7 +802,7 @@ class ContactController extends Controller
             'country_code' => strip_tags((string) ($state['country_code'] ?? '+44')),
             'services' => is_array($state['services'] ?? null) ? $state['services'] : [],
             'message' => strip_tags((string) ($state['message'] ?? '')),
-            'budget_range' => (int) ($state['budget_range'] ?? 0),
+            'budget_range' => isset($state['budget_range']) && $state['budget_range'] !== '' ? (float) $state['budget_range'] : null,
             'project_details' => $projectDetails,
             'locale' => app()->getLocale(),
             'ip_address' => $request->ip(),
@@ -608,7 +815,14 @@ class ContactController extends Controller
             $restored = ContactSubmission::create($attributes);
             $request->session()->put('contact_assessment_id', $restored->id);
         } catch (\Throwable $e) {
-            $restored = (new ContactSubmission())->forceFill($attributes);
+            // Never continue the flow on an unsaved record: the enquiry would be lost silently.
+            Log::critical('Could not restore contact assessment submission', [
+                'email' => $attributes['email'],
+                'route' => $route,
+                'error' => $e->getMessage(),
+            ]);
+
+            return null;
         }
 
         $request->session()->put(
@@ -686,7 +900,7 @@ class ContactController extends Controller
             if ($submission->exists) {
                 AdminNotificationService::notifyNewContactForm($submission);
             }
-            Mail::to('contact@p23africa.com')->send(new ContactFormMail($submission->toArray()));
+            Mail::to('contact@p23africa.com')->send(new ContactFormMail(array_merge($submission->toArray(), ['notification' => 'discovery_request'])));
         } catch (\Throwable $exception) {
             Log::error('Discovery request notification failed', ['submission_id' => $submission->id, 'error' => $exception->getMessage()]);
         }

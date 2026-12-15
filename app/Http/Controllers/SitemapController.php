@@ -39,7 +39,6 @@ class SitemapController extends Controller
             '/quiz/result/fragile-funnel',
             '/quiz/result/hidden-powerhouse',
             '/quiz/result/cloudy-climber',
-            '/book-consultation/form',
             '/privacy-policy',
             '/terms-and-conditions',
         ];

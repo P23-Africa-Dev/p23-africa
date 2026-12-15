@@ -30,16 +30,43 @@ class PageVisit extends Model
         'is_unique_visitor',
         'screen_width',
         'screen_height',
-        'time_on_page'
+        'time_on_page',
+        'is_bot',
     ];
 
+    /**
+     * Signature that lets a page update only its own visit's time on page.
+     */
+    public static function timeSignature(int|string $visitId): string
+    {
+        return hash_hmac('sha256', 'page-visit-time|' . $visitId, (string) config('app.key'));
+    }
+
+    public static function validTimeSignature(mixed $visitId, mixed $signature): bool
+    {
+        return is_numeric($visitId) && is_string($signature) && $signature !== ''
+            && hash_equals(self::timeSignature((int) $visitId), $signature);
+    }
+
     protected $casts = [
+        'is_bot' => 'boolean',
         'is_unique_visitor' => 'boolean',
         'latitude' => 'decimal:8',
         'longitude' => 'decimal:8',
     ];
 
     // Scopes for filtering
+
+    /**
+     * Exclude bots, scripts and monitors (flagged by analytics:flag-bots).
+     */
+    public function scopeHumans($query)
+    {
+        return $query->where(function ($q) {
+            $q->where('is_bot', false)->orWhereNull('is_bot');
+        });
+    }
+
     public function scopeToday($query)
     {
         return $query->whereDate('created_at', today());

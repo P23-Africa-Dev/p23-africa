@@ -21,7 +21,7 @@ class AfricanExpansionReportController extends Controller
         $startDate = $request->get('start_date');
         $endDate = $request->get('end_date');
 
-        $baseQuery = PageVisit::query()->whereIn('route_name', [self::VISIT_ROUTE, self::DOWNLOAD_ROUTE]);
+        $baseQuery = PageVisit::humans()->whereIn('route_name', [self::VISIT_ROUTE, self::DOWNLOAD_ROUTE]);
         $this->applyDateFilters($baseQuery, $filter, $startDate, $endDate);
 
         $totalVisits = (clone $baseQuery)->where('route_name', self::VISIT_ROUTE)->count();
@@ -90,7 +90,7 @@ class AfricanExpansionReportController extends Controller
         $startDate = $request->get('start_date');
         $endDate = $request->get('end_date');
 
-        $query = PageVisit::query()->whereIn('route_name', [self::VISIT_ROUTE, self::DOWNLOAD_ROUTE]);
+        $query = PageVisit::humans()->whereIn('route_name', [self::VISIT_ROUTE, self::DOWNLOAD_ROUTE]);
         $this->applyDateFilters($query, $filter, $startDate, $endDate);
         $rows = $query->orderByDesc('created_at')->get();
 

@@ -30,9 +30,16 @@ class ConsultationController extends Controller
     private const STRIPE_MINIMUM_GBP_PENCE = 30;
     private const STRIPE_ZERO_DECIMAL_CURRENCIES = ['BIF', 'CLP', 'DJF', 'GNF', 'JPY', 'KMF', 'KRW', 'MGA', 'PYG', 'RWF', 'UGX', 'VND', 'VUV', 'XAF', 'XOF', 'XPF'];
 
+    /**
+     * The old standalone consultation form is retired: every enquiry now starts
+     * on the contact form, which routes consultation budgets here afterwards.
+     * Flashed messages from flows that bounce back here are kept for /contact.
+     */
     public function showApplicationForm(Request $request)
     {
-        return view('consultation.application-forms');
+        $request->session()->reflash();
+
+        return redirect()->to(locale_route('contact'));
     }
 
     public function submitApplication(Request $request)

@@ -32,9 +32,17 @@ class ContactFormMail extends Mailable
      */
     public function envelope(): Envelope
     {
-        return new Envelope(
-            subject: 'New Contact Form Submission - ' . ($this->data['name'] ?? 'P23 Africa'),
-        );
+        $subject = 'New contact form submission from ' . ($this->data['name'] ?? 'a visitor');
+
+        if (($this->data['notification'] ?? null) === 'discovery_request') {
+            $subject = 'Discovery call requested by ' . ($this->data['name'] ?? 'a visitor');
+        }
+
+        if (!empty($this->data['not_saved'])) {
+            $subject = '⚠ NOT SAVED, please follow up: ' . $subject;
+        }
+
+        return new Envelope(subject: $subject);
     }
 
     /**
