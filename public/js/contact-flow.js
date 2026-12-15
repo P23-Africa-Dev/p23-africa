@@ -268,6 +268,7 @@
             if (input.validity.valueMissing) return 'Please enter your phone number.';
             if (input.validity.patternMismatch) return 'Please enter a valid phone number (5 to 20 digits).';
         }
+        if (input.name === 'company_name' && input.validity.valueMissing) return 'Please enter your company or brand name.';
         if (input.name === 'role' && input.validity.valueMissing) return 'Please enter your role in the company.';
         if (input.name === 'email') {
             if (input.validity.valueMissing) return 'Please enter your email address.';

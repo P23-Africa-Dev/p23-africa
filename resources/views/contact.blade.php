@@ -7,8 +7,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="description" content="Tell P23 Africa about your business, your expansion plans, and the support you need. Start a conversation with our team.">
 <link rel="stylesheet" href="{{ asset('css/services-new.css') }}">
-<link rel="stylesheet" href="{{ asset('css/contact-flow.css') }}?v=18">
-<script src="{{ asset('js/contact-flow.js') }}?v=18" defer></script>
+<link rel="stylesheet" href="{{ asset('css/contact-flow.css') }}?v=19">
+<script src="{{ asset('js/contact-flow.js') }}?v=19" defer></script>
 @endsection
 @section('content')
 @php
@@ -62,9 +62,9 @@
                                         </div>
                         <span class="cf-error" id="error-phone">@error('phone'){{ $message }}@enderror @error('country_code'){{ $message }}@enderror</span>
                                         </div>
-                    <div class="cf-field">
-                        <label for="cfCompany" class="cf-sr-only">Company/Brand Name (optional)</label>
-                        <input id="cfCompany" name="company_name" autocomplete="organization" placeholder="Company/Brand Name (optional)" maxlength="255" value="{{ old('company_name') }}" aria-describedby="error-company_name">
+                    <div class="cf-field cf-required">
+                        <label for="cfCompany" class="cf-sr-only">Company/Brand Name</label>
+                        <input id="cfCompany" name="company_name" autocomplete="organization" placeholder="Company/Brand Name" maxlength="255" required value="{{ old('company_name') }}" aria-describedby="error-company_name">
                         <span class="cf-error" id="error-company_name">@error('company_name'){{ $message }}@enderror</span>
                                 </div>
                             </div>

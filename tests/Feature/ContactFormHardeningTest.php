@@ -90,16 +90,17 @@ class ContactFormHardeningTest extends TestCase
         $this->assertDatabaseCount('contact_submissions', 1);
     }
 
-    public function test_company_name_is_optional_and_blank_is_stored_as_null(): void
+    public function test_blank_company_name_is_rejected(): void
     {
-        $this->postJson('/contact', $this->enquiry(['company_name' => '']))->assertOk()->assertJsonPath('success', true);
-        $this->assertDatabaseCount('contact_submissions', 1);
-        $this->assertNull(\App\Models\ContactSubmission::first()->company_name);
+        $this->postJson('/contact', $this->enquiry(['company_name' => '']))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['company_name']);
+        $this->assertDatabaseCount('contact_submissions', 0);
     }
 
     public function test_each_required_field_is_still_required(): void
     {
-        foreach (['name', 'email', 'phone', 'industry', 'selected_services', 'message', 'referral_source', 'start_timeline'] as $field) {
+        foreach (['name', 'email', 'phone', 'company_name', 'industry', 'selected_services', 'message', 'referral_source', 'start_timeline'] as $field) {
             $data = $this->enquiry();
             unset($data[$field]);
             $this->postJson('/contact', $data)
@@ -328,10 +329,10 @@ class ContactFormHardeningTest extends TestCase
         $this->assertStringContainsString('data-placeholders="WhatsApp number (preferred)|WhatsApp no. (preferred)|WhatsApp (preferred)|Phone number"', $html);
         $this->assertStringNotContainsString('cf-required-note', $html);
         $this->assertStringNotContainsString('* Required', strip_tags($html));
-        $this->assertSame(4, substr_count($html, 'cf-field cf-required'), 'name, phone, email, industry');
+        $this->assertSame(5, substr_count($html, 'cf-field cf-required'), 'name, phone, company, email, industry');
         $this->assertSame(4, substr_count($html, '<span class="cf-req" aria-hidden="true">*</span>'), 'the four required labels on slides 2 and 3');
-        $this->assertStringContainsString('placeholder="Company/Brand Name (optional)"', $html);
-        $this->assertDoesNotMatchRegularExpression('/id="cfCompany"[^>]*\srequired/', $html);
+        $this->assertStringContainsString('placeholder="Company/Brand Name"', $html);
+        $this->assertMatchesRegularExpression('/id="cfCompany"[^>]*\srequired/', $html);
         $this->assertStringContainsString('data-funnel-url=', $html);
         $this->assertStringContainsString('data-token-url=', $html);
         $this->assertDoesNotMatchRegularExpression('/id="cfBudget"[^>]*\srequired/', $html);
