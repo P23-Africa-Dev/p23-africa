@@ -212,3 +212,13 @@ body.contact-flow-page #navbar.bg-scrolling .main-nav>.subscribe #btn:hover{colo
 .cf-kc-choice>span{font-size:15px;padding:10px 12px}
 .cf-kc .cf-actions{margin-top:40px}
 }
+/* Required-field markers (pink matches the progress bar) */
+.cf-req{color:#df77c5;font-weight:700;margin-left:2px}
+.cf-optional{font-weight:400;color:#898d8d;font-size:13px}
+.cf-header .cf-required-note{margin-top:8px;font-size:13px;line-height:16px;opacity:.9}
+.cf-field.cf-required{position:relative}
+.cf-field.cf-required:after{content:'*';position:absolute;top:15px;right:20px;z-index:3;color:#df77c5;font:700 18px/18px 'Contact Condensed',sans-serif;pointer-events:none}
+.cf-form .cf-field.cf-required :where(input,select){padding-right:32px}
+.cf-save-note{grid-column:1/-1;margin:0;font-size:13px;line-height:18px;opacity:.75;text-align:center}
+.cf-header .cf-restored{margin:10px auto 0;max-width:560px;padding:8px 14px;border-radius:999px;background:rgba(223,119,197,.18);font-size:13px;line-height:18px}
+.cf-header .cf-restored button{margin-left:6px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}

@@ -84,4 +84,10 @@ return [
         'allowed_domains' => array_filter(explode(',', env('GOOGLE_WORKSPACE_ALLOWED_DOMAINS', ''))),
     ],
 
+    // Daily 09:00 email summarising the previous day's contact enquiries.
+    'contact_digest' => [
+        'recipients' => array_filter(array_map('trim', explode(',', env('CONTACT_DIGEST_RECIPIENTS', 'contact@p23africa.com')))),
+        'timezone' => env('CONTACT_DIGEST_TIMEZONE', 'Europe/London'),
+    ],
+
 ];

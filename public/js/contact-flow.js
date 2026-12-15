@@ -13,6 +13,118 @@
     ];
     let current = 0;
     let submitting = false;
+    const flowId = (window.crypto && typeof window.crypto.randomUUID === 'function')
+        ? window.crypto.randomUUID()
+        : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+    const sentFunnelEvents = new Set();
+    const csrfToken = () => form.querySelector('input[name="_token"]')?.value || '';
+    // Progress saving: each slide's answers are stored when the visitor moves past it.
+    // The same draft continues after a reload; it is cleared once the form is sent.
+    const DRAFT_STORAGE = 'p23ContactDraftKey';
+    const newUuid = () => {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+        const bytes = window.crypto && window.crypto.getRandomValues ? window.crypto.getRandomValues(new Uint8Array(16)) : Uint8Array.from({ length: 16 }, () => Math.floor(Math.random() * 256));
+        bytes[6] = (bytes[6] & 0x0f) | 0x40;
+        bytes[8] = (bytes[8] & 0x3f) | 0x80;
+        const hex = [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+        return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    };
+    let draftKey = (() => {
+        try {
+            let key = localStorage.getItem(DRAFT_STORAGE);
+            if (!key || !/^[0-9a-f-]{36}$/i.test(key)) {
+                key = newUuid();
+                localStorage.setItem(DRAFT_STORAGE, key);
+            }
+            return key;
+        } catch {
+            return newUuid();
+        }
+    })();
+    // A copy of the saved answers stays in this browser so they can be refilled on return.
+    const ANSWERS_STORAGE = 'p23ContactDraftAnswers';
+    const ANSWERS_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
+    const SAVED_FIELDS = {
+        1: ['name', 'country_code', 'phone', 'company_name', 'email', 'company_website', 'role', 'industry'],
+        2: ['selected_services[]', 'message', 'expansion_markets[]', 'referral_source', 'referral_other'],
+        3: ['start_timeline', 'budget_range', 'additional_notes']
+    };
+    const rememberAnswers = lastSlide => {
+        try {
+            const data = new FormData(form);
+            const values = {};
+            for (let slide = 1; slide <= lastSlide; slide++) {
+                SAVED_FIELDS[slide].forEach(name => {
+                    values[name] = name.endsWith('[]') ? data.getAll(name) : (data.get(name) ?? '');
+                });
+            }
+            localStorage.setItem(ANSWERS_STORAGE, JSON.stringify({ savedAt: Date.now(), values }));
+        } catch { /* storage blocked or full */ }
+    };
+    const forgetDraft = () => {
+        try {
+            localStorage.removeItem(DRAFT_STORAGE);
+            localStorage.removeItem(ANSWERS_STORAGE);
+        } catch { /* storage blocked */ }
+    };
+    // A different email on slide 1 means a different person (e.g. a shared computer):
+    // start a new record instead of overwriting the previous person's answers.
+    const ensureOwnDraft = () => {
+        try {
+            const stored = JSON.parse(localStorage.getItem(ANSWERS_STORAGE) || 'null');
+            const previous = String(stored?.values?.email || '').trim().toLowerCase();
+            const current = String(form.elements.namedItem('email')?.value || '').trim().toLowerCase();
+            if (previous && current && previous !== current) {
+                draftKey = newUuid();
+                localStorage.setItem(DRAFT_STORAGE, draftKey);
+                localStorage.removeItem(ANSWERS_STORAGE);
+            }
+        } catch { /* storage blocked */ }
+    };
+    const saveDraft = (reachedStep, flags = {}) => {
+        const url = form.dataset.draftUrl;
+        if (!url) return;
+        try {
+            ensureOwnDraft();
+            const data = new FormData(form);
+            data.set('_token', csrfToken());
+            data.set('draft_key', draftKey);
+            data.set('flow_id', flowId);
+            data.set('reached_step', String(reachedStep));
+            if (flags.sendAttempted) data.set('send_attempted', '1');
+            if (flags.sendFailed !== undefined) data.set('send_failed', flags.sendFailed ? '1' : '0');
+            rememberAnswers(flags.sendAttempted ? 3 : Math.min(2, reachedStep - 1));
+            fetch(url, {
+                method: 'POST',
+                body: data,
+                keepalive: true,
+                credentials: 'same-origin',
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+            }).catch(() => {});
+        } catch {
+            // Saving progress must never break the form.
+        }
+    };
+    // Step-by-step funnel: fire-and-forget, never blocks the form.
+    const funnel = (event, detail = '', once = true) => {
+        const url = form.dataset.funnelUrl;
+        if (!url || (once && sentFunnelEvents.has(event))) return;
+        sentFunnelEvents.add(event);
+        try {
+            const data = new FormData();
+            data.append('_token', csrfToken());
+            data.append('flow_id', flowId);
+            data.append('event', event);
+            if (detail) data.append('detail', String(detail).slice(0, 50));
+            if (navigator.sendBeacon) {
+                navigator.sendBeacon(url, data);
+            } else {
+                fetch(url, { method: 'POST', body: data, keepalive: true, headers: { Accept: 'application/json' } }).catch(() => {});
+            }
+        } catch {
+            // Analytics must never break the form.
+        }
+    };
     const showStep = (index, focus = true) => {
         current = index;
         steps.forEach((step, i) => { step.hidden = i !== index; });
@@ -27,6 +139,9 @@
         document.getElementById('cfProgress').setAttribute('aria-valuenow', String(index + 1));
         document.querySelector('#cfProgress > span').style.width = ['37.6%', '63.7%', '100%'][index];
         back.disabled = index === 0;
+        requestAnimationFrame(() => { if (placeholderFields) fitPlaceholders(); });
+        if (index === 1) funnel('step_2');
+        if (index === 2) funnel('step_3');
         next.setAttribute('aria-label', index === 2 ? 'Send enquiry' : 'Next step');
         document.getElementById('cfSubmitLabel').hidden = index !== 2;
         if (focus) {
@@ -150,7 +265,7 @@
         if (input.name === 'name' && input.validity.valueMissing) return 'Please enter your full name.';
         if (input.name === 'phone') {
             if (input.validity.valueMissing) return 'Please enter your phone number.';
-            if (input.validity.patternMismatch) return 'Please enter a valid phone number (5–20 digits).';
+            if (input.validity.patternMismatch) return 'Please enter a valid phone number (5 to 20 digits).';
         }
         if (input.name === 'company_name' && input.validity.valueMissing) return 'Please enter your company or brand name.';
         if (input.name === 'role' && input.validity.valueMissing) return 'Please enter your role in the company.';
@@ -186,9 +301,6 @@
                 error(serviceGroupName, 'Please select at least one service.');
                 if (!firstInvalid) firstInvalid = serviceCheckbox;
             }
-            if (markets && !markets.querySelector('input')) {
-                markInvalid(marketInput, 'expansion_markets', 'Please add at least one expansion market.');
-            }
         }
         const seenRadioGroups = new Set();
         for (const input of step.querySelectorAll('input, select, textarea')) {
@@ -211,7 +323,11 @@
         return true;
     };
     const resolveBudgetOutcome = budgetValue => {
-        const budget = Number(budgetValue || 0);
+        // A blank budget means "not sure yet": route to a discovery call.
+        if (budgetValue === undefined || budgetValue === null || String(budgetValue).trim() === '') {
+            return { route: 'discovery', url: form.dataset.discoveryUrl || '/contact/discovery-call' };
+        }
+        const budget = Number(budgetValue);
         if (budget < 1500) {
             return { route: 'resources', url: form.dataset.resourceUrl || '/resource-hub' };
         }
@@ -219,45 +335,6 @@
             return { route: 'consultation', url: form.dataset.consultationUrl || '/contact/consultation/schedule' };
         }
         return { route: 'discovery', url: form.dataset.discoveryUrl || '/contact/discovery-call' };
-    };
-    const buildAssessmentPayload = route => {
-        const services = [...form.querySelectorAll('[name="selected_services[]"]:checked, [name="selected_goals[]"]:checked')].map(el => el.value);
-        const expansionMarkets = [...form.querySelectorAll('[name="expansion_markets[]"]')].map(el => el.value);
-        return {
-            outcome: route,
-            name: document.getElementById('cfName')?.value || '',
-            email: document.getElementById('cfEmail')?.value || '',
-            phone: document.getElementById('cfPhone')?.value || '',
-            country_code: document.getElementById('cfCountry')?.value || '+44',
-            company_name: document.getElementById('cfCompany')?.value || '',
-            company_website: document.getElementById('cfWebsite')?.value || '',
-            role: document.getElementById('cfRole')?.value || '',
-            industry: document.getElementById('cfIndustry')?.value || 'Other',
-            business_description: (document.getElementById('cfBusiness')?.value || document.getElementById('cfGoals')?.value || '').slice(0, 400),
-            message: (document.getElementById('cfGoals')?.value || '').slice(0, 400),
-            services,
-            expansion_markets: expansionMarkets,
-            referral_source: form.querySelector('[name="referral_source"]:checked')?.value || '',
-            start_timeline: form.querySelector('[name="start_timeline"]:checked')?.value || '',
-            budget_range: Number(document.getElementById('cfBudget')?.value || 0),
-            additional_notes: (document.getElementById('cfNotes')?.value || '').slice(0, 300),
-        };
-    };
-    const encodeAssessment = payload => {
-        try {
-            const bytes = new TextEncoder().encode(JSON.stringify(payload));
-            let binary = '';
-            bytes.forEach(b => { binary += String.fromCharCode(b); });
-            return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-        } catch {
-            return '';
-        }
-    };
-    const withAssessmentParam = (url, route) => {
-        const token = encodeAssessment(buildAssessmentPayload(route));
-        if (!token) return url;
-        const separator = url.includes('?') ? '&' : '?';
-        return `${url}${separator}assessment=${encodeURIComponent(token)}`;
     };
     back.addEventListener('click', () => { if (!submitting && current > 0) { clearErrors(); showStep(current - 1); } });
     const handleFieldChange = e => {
@@ -279,6 +356,7 @@
         clearErrors();
         if (!validateStep(current)) return;
         if (current < steps.length - 1) {
+            saveDraft(current + 2);
             showStep(current + 1);
             return;
         }
@@ -291,17 +369,52 @@
         const budgetInput = document.getElementById('cfBudget');
         const fallbackOutcome = resolveBudgetOutcome(budgetInput?.value);
         const submitLabel = document.getElementById('cfSubmitLabel');
+        const showFailure = message => {
+            if (status) {
+                status.textContent = message;
+                status.hidden = false;
+                status.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' });
+            }
+        };
+        const genericFailure = 'We couldn\u2019t send your enquiry. Your answers are still here, so please try again or email contact@p23africa.com.';
+        const send = () => {
+            const body = new FormData(form);
+            body.set('flow_id', flowId);
+            body.set('draft_key', draftKey);
+            return fetch(form.action, {
+                method: 'POST',
+                body,
+                credentials: 'same-origin',
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+            });
+        };
+        const refreshToken = async () => {
+            if (!form.dataset.tokenUrl) return false;
+            try {
+                const response = await fetch(form.dataset.tokenUrl, { credentials: 'same-origin', headers: { Accept: 'application/json' }, cache: 'no-store' });
+                if (!response.ok) return false;
+                const data = await response.json();
+                if (!data.token) return false;
+                form.querySelectorAll('input[name="_token"]').forEach(input => { input.value = data.token; });
+                document.querySelector('meta[name="csrf-token"]')?.setAttribute('content', data.token);
+                return true;
+            } catch {
+                return false;
+            }
+        };
+        funnel('submit_clicked', '', false);
+        saveDraft(3, { sendAttempted: true });
         submitting = true;
         next.disabled = true;
         back.disabled = true;
         form.setAttribute('aria-busy', 'true');
         if (submitLabel) submitLabel.textContent = 'Sending…';
         try {
-            const response = await fetch(form.action, {
-                method: 'POST',
-                body: new FormData(form),
-                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
-            });
+            let response = await send();
+            // Expired page/session token: fetch a fresh one and retry once.
+            if (response.status === 419 && await refreshToken()) {
+                response = await send();
+            }
             const result = await response.json().catch(() => ({}));
             if (response.status === 422 && result.errors) {
                 let firstStep = steps.length - 1;
@@ -322,12 +435,19 @@
                 }
                 return;
             }
+            // Only a confirmed save counts as success.
+            if (!response.ok || result.success !== true) {
+                funnel('failed', response.status, false);
+                saveDraft(3, { sendAttempted: true, sendFailed: true });
+                showFailure(response.status === 429
+                    ? 'Too many attempts. Please wait a minute and try again.'
+                    : genericFailure);
+                return;
+            }
+            forgetDraft();
             const outcome = result.outcome && result.outcome.route ? result.outcome : fallbackOutcome;
-            if (outcome.route === 'consultation' || outcome.route === 'discovery') {
-                const nextUrl = outcome.url && outcome.url.includes('assessment=')
-                    ? outcome.url
-                    : withAssessmentParam(outcome.url, outcome.route);
-                window.location.assign(nextUrl);
+            if ((outcome.route === 'consultation' || outcome.route === 'discovery') && outcome.url) {
+                window.location.assign(outcome.url);
                 return;
             }
             form.hidden = true;
@@ -342,28 +462,9 @@
                 success.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
             }
         } catch {
-            if (fallbackOutcome.route === 'consultation' || fallbackOutcome.route === 'discovery') {
-                window.location.assign(withAssessmentParam(fallbackOutcome.url, fallbackOutcome.route));
-                return;
-            }
-            // If offline or server unreachable, still allow the Route 3 success state to display.
-            if (fallbackOutcome.route === 'resources') {
-                form.hidden = true;
-                const success = document.getElementById('cfSuccess');
-                if (success) {
-                    const successLink = document.getElementById('cfSuccessLink') || success.querySelector('a');
-                    if (successLink && fallbackOutcome.url) {
-                        successLink.href = fallbackOutcome.url;
-                    }
-                    success.hidden = false;
-                    success.focus();
-                }
-                return;
-            }
-            if (status) {
-                status.textContent = 'We could not connect. Your answers are still here; please check your connection and try again.';
-                status.hidden = false;
-            }
+            funnel('failed', 'network', false);
+            saveDraft(3, { sendAttempted: true, sendFailed: true });
+            showFailure('We could not connect. Your answers are still here; please check your connection and try again, or email contact@p23africa.com.');
         } finally {
             submitting = false;
             next.disabled = false;
@@ -372,7 +473,86 @@
             if (submitLabel) submitLabel.textContent = 'Send enquiry';
         }
     });
+    // Long placeholders: show the longest wording that fits the field at the current width.
+    const placeholderFields = [...form.querySelectorAll('[data-placeholders]')];
+    const measure = document.createElement('canvas').getContext('2d');
+    function fitPlaceholders() {
+        placeholderFields.forEach(input => {
+            const options = input.dataset.placeholders.split('|');
+            if (!input.offsetParent) return; // hidden step: fitted when shown
+            const style = getComputedStyle(input);
+            const available = input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+            measure.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+            const spacing = parseFloat(style.letterSpacing) || 0;
+            const fits = text => measure.measureText(text).width + spacing * text.length <= available;
+            input.placeholder = options.find(fits) || options[options.length - 1];
+        });
+    }
+    let fitFrame = null;
+    window.addEventListener('resize', () => {
+        if (fitFrame) cancelAnimationFrame(fitFrame);
+        fitFrame = requestAnimationFrame(fitPlaceholders);
+    });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPlaceholders).catch(() => {});
+
+    // Refill answers saved earlier in this browser (not when the server sent the form back with errors).
+    const restoreAnswers = () => {
+        let stored = null;
+        try { stored = JSON.parse(localStorage.getItem(ANSWERS_STORAGE) || 'null'); } catch { stored = null; }
+        if (!stored || typeof stored.values !== 'object' || !stored.values) return false;
+        if (!stored.savedAt || Date.now() - stored.savedAt > ANSWERS_MAX_AGE) {
+            forgetDraft();
+            return false;
+        }
+        const hasServerValues = [...form.querySelectorAll('.cf-error')].some(element => element.textContent.trim())
+            || ['name', 'email', 'phone'].some(name => (form.elements.namedItem(name)?.value || '').trim() !== '');
+        if (hasServerValues) return false;
+
+        let restored = false;
+        Object.entries(stored.values).forEach(([name, value]) => {
+            if (name === 'expansion_markets[]') {
+                (Array.isArray(value) ? value : []).forEach(market => {
+                    marketInput.value = String(market);
+                    addMarket();
+                    restored = true;
+                });
+                return;
+            }
+            const control = form.elements.namedItem(name);
+            if (!control) return;
+            const items = control instanceof RadioNodeList ? [...control] : [control];
+            items.forEach(element => {
+                if (element.type === 'checkbox' || element.type === 'radio') {
+                    const wanted = Array.isArray(value) ? value.map(String) : [String(value)];
+                    const checked = wanted.includes(element.value);
+                    if (element.checked !== checked) {
+                        element.checked = checked;
+                        element.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                    if (checked) restored = true;
+                } else if (value !== '' && value !== null && !Array.isArray(value)) {
+                    element.value = String(value);
+                    element.dispatchEvent(new Event('input', { bubbles: true }));
+                    element.dispatchEvent(new Event('change', { bubbles: true }));
+                    restored = true;
+                }
+            });
+        });
+        return restored;
+    };
+    if (restoreAnswers()) {
+        const notice = document.getElementById('cfRestored');
+        if (notice) {
+            notice.hidden = false;
+            document.getElementById('cfStartOver')?.addEventListener('click', () => {
+                forgetDraft();
+                window.location.reload();
+            });
+        }
+    }
     showStep(0, false);
+    fitPlaceholders();
+    funnel('viewed');
     const firstError = [...form.querySelectorAll('.cf-error')].find(element => element.textContent.trim());
     if (firstError) {
         const index = steps.indexOf(firstError.closest('.cf-step'));

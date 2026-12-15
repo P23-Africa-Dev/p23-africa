@@ -265,7 +265,7 @@
 
             @if (!empty($data['budget_range']))
                 <div class="budget-info">
-                    <p><strong>Your Budget Range:</strong> ${{ number_format($data['budget_range']) }}</p>
+                    <p><strong>Your Budget Range:</strong> {{ \App\Models\ContactSubmission::formatBudget($data['budget_range'], $data['project_details'] ?? null) }}</p>
                 </div>
             @endif
 

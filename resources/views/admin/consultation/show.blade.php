@@ -180,7 +180,14 @@
                                 $enquiry = $application->enquiryDetails();
                             @endphp
                             <div class="mb-2">
-                                <h6 class="text-dark dark:text-gray-100 mb-3">Full Enquiry Details</h6>
+                                <h6 class="text-dark dark:text-gray-100 mb-3">Full Enquiry Details
+                                    @if (!empty($enquiry['contact_submission_id']))
+                                        <a href="{{ orgRoute('admin.contact.show', $enquiry['contact_submission_id']) }}"
+                                            class="btn btn-sm btn-outline-primary ms-2">
+                                            <i class="fa fa-external-link-alt me-1"></i>Original enquiry #{{ $enquiry['contact_submission_id'] }}
+                                        </a>
+                                    @endif
+                                </h6>
                                 <div class="row">
                                     @if (!empty($enquiry['role']))
                                         <div class="col-md-6 mb-3">
@@ -231,7 +238,7 @@
                                             <label class="form-label text-muted dark:text-gray-400"><small>How they
                                                     heard about us</small></label><br>
                                             <p class="text-dark dark:text-gray-200 mb-0">
-                                                {{ $enquiry['referral_source'] }}{{ !empty($enquiry['referral_other']) ? ' — ' . $enquiry['referral_other'] : '' }}
+                                                {{ $enquiry['referral_source'] }}{{ !empty($enquiry['referral_other']) ? ' (' . $enquiry['referral_other'] . ')' : '' }}
                                             </p>
                                         </div>
                                     @endif
@@ -310,7 +317,7 @@
                                     <label class="form-label text-muted dark:text-gray-400"><small>Requested
                                             at</small></label>
                                     <p class="text-dark dark:text-gray-200 mb-0">
-                                        {{ optional($application->payment_assistance_requested_at)->format('M d, Y h:i A') ?? '—' }}
+                                        {{ optional($application->payment_assistance_requested_at)->format('M d, Y h:i A') ?? 'Not requested' }}
                                     </p>
                                 </div>
                                 @if ($application->payment_assistance_note)

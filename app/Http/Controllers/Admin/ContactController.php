@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ConsultationApplication;
+use App\Models\ContactFunnelEvent;
 use App\Models\ContactSubmission;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -66,7 +68,35 @@ class ContactController extends Controller
             $query->whereJsonContains('services', $service);
         }
 
+        // Filter by where the contact form sent the visitor (resources / consultation / discovery)
+        if (in_array($request->get('route'), ['resources', 'consultation', 'discovery'], true)) {
+            $query->where('project_details->assessment_outcome', $request->get('route'));
+        }
+
         $contacts = $query->paginate(15)->appends($request->all());
+
+        // Load linked consultation records in one query (Route / Stage column).
+        $consultationIds = $contacts->getCollection()
+            ->map(fn (ContactSubmission $contact) => $contact->consultationApplicationId())
+            ->filter()->unique()->values();
+        $consultations = $consultationIds->isEmpty()
+            ? collect()
+            : ConsultationApplication::whereIn('id', $consultationIds)->get()->keyBy('id');
+        $contacts->getCollection()->each(function (ContactSubmission $contact) use ($consultations) {
+            if ($id = $contact->consultationApplicationId()) {
+                $contact->setRelation('linked_consultation', $consultations->get($id));
+            }
+        });
+
+        // Step-by-step contact form funnel (distinct page loads reaching each step).
+        try {
+            $funnel = [
+                '7' => ContactFunnelEvent::summary(now()->subDays(7)),
+                '30' => ContactFunnelEvent::summary(now()->subDays(30)),
+            ];
+        } catch (\Throwable $e) {
+            $funnel = null;
+        }
 
         // Get statistics
         $stats = [
@@ -95,7 +125,14 @@ class ContactController extends Controller
             ->sort()
             ->values();
 
-        return view('admin.contact.index', compact('contacts', 'stats', 'allServices'));
+        try {
+            \App\Models\ContactDraft::markSubmittedByEmail();
+            $incompleteCount = \App\Models\ContactDraft::incomplete()->where('last_activity_at', '>=', now()->subDays(7))->count();
+        } catch (\Throwable $e) {
+            $incompleteCount = null; // contact_drafts not migrated yet
+        }
+
+        return view('admin.contact.index', compact('contacts', 'stats', 'allServices', 'funnel', 'incompleteCount'));
     }
 
     /**

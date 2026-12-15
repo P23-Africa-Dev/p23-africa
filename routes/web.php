@@ -296,7 +296,7 @@ Route::post("/track-advanced", [\App\Http\Controllers\AdvancedTrackingController
 
 // Admin-only contact management routes
 Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
-    Route::delete('/contact/{contact}', [\App\Http\Controllers\Admin\ContactController::class, 'destroy'])->name('contact.destroy');
+    Route::delete('/contact/{contact}', [\App\Http\Controllers\Admin\ContactController::class, 'destroy'])->whereNumber('contact')->name('contact.destroy');
     Route::post('/contact/bulk-delete', [\App\Http\Controllers\Admin\ContactController::class, 'bulkDestroy'])->name('contact.bulk-delete');
 });
 
@@ -320,8 +320,14 @@ Route::middleware(['auth', 'check.suspended', 'resolve.org', 'role:admin|supervi
             Route::resource('organizations', \App\Http\Controllers\Admin\OrganizationController::class);
             Route::post('/organizations/ajax', [\App\Http\Controllers\Admin\OrganizationController::class, 'storeAjax'])->name('organizations.store-ajax');
 
+            // Incomplete enquiries: contact forms started but not sent (before /contact/{contact}).
+            Route::get('/contact/incomplete', [\App\Http\Controllers\Admin\ContactDraftController::class, 'index'])->name('contact.drafts.index');
+            Route::get('/contact/incomplete/{draft}', [\App\Http\Controllers\Admin\ContactDraftController::class, 'show'])->whereNumber('draft')->name('contact.drafts.show');
+            Route::post('/contact/incomplete/{draft}/follow-up', [\App\Http\Controllers\Admin\ContactDraftController::class, 'followUp'])->whereNumber('draft')->name('contact.drafts.follow-up');
+            Route::delete('/contact/incomplete/{draft}', [\App\Http\Controllers\Admin\ContactDraftController::class, 'destroy'])->whereNumber('draft')->name('contact.drafts.destroy');
+
             Route::get('/contact', [\App\Http\Controllers\Admin\ContactController::class, 'index'])->name('contact.index');
-            Route::get('/contact/{contact}', [\App\Http\Controllers\Admin\ContactController::class, 'show'])->name('contact.show');
+            Route::get('/contact/{contact}', [\App\Http\Controllers\Admin\ContactController::class, 'show'])->whereNumber('contact')->name('contact.show');
             Route::get('/contact/export', [\App\Http\Controllers\Admin\ContactController::class, 'export'])->name('contact.export');
             Route::get('/contact/export-xlsx', [\App\Http\Controllers\Admin\ContactController::class, 'exportXlsx'])->name('contact.export.xlsx');
 
@@ -430,6 +436,7 @@ Route::middleware(['auth', 'check.suspended', 'resolve.org', 'role:admin|supervi
         Route::resource('students', StudentController::class);
 
         Route::get('/clicks/report', [ClickReportController::class, 'index'])->name('clicks.report');
+        Route::get('/clicks/visits/{visit}', [ClickReportController::class, 'showVisit'])->whereNumber('visit')->name('clicks.visit');
         Route::get('/clicks/export', [ClickReportController::class, 'export'])->name('clicks.export');
         Route::post('/clicks/backfill-countries', [ClickReportController::class, 'backfillCountries'])->name('clicks.backfill-countries');
 
@@ -528,8 +535,14 @@ Route::middleware(['auth', 'check.suspended', 'role:admin|supervisor|staff'])->p
         Route::post('/organizations/ajax', [\App\Http\Controllers\Admin\OrganizationController::class, 'storeAjax'])->name('organizations.store-ajax');
 
         // Contact management routes (accessible to admin and supervisor)
+        // Incomplete enquiries: contact forms started but not sent (before /contact/{contact}).
+        Route::get('/contact/incomplete', [\App\Http\Controllers\Admin\ContactDraftController::class, 'index'])->name('contact.drafts.index');
+        Route::get('/contact/incomplete/{draft}', [\App\Http\Controllers\Admin\ContactDraftController::class, 'show'])->whereNumber('draft')->name('contact.drafts.show');
+        Route::post('/contact/incomplete/{draft}/follow-up', [\App\Http\Controllers\Admin\ContactDraftController::class, 'followUp'])->whereNumber('draft')->name('contact.drafts.follow-up');
+        Route::delete('/contact/incomplete/{draft}', [\App\Http\Controllers\Admin\ContactDraftController::class, 'destroy'])->whereNumber('draft')->name('contact.drafts.destroy');
+
         Route::get('/contact', [\App\Http\Controllers\Admin\ContactController::class, 'index'])->name('contact.index');
-        Route::get('/contact/{contact}', [\App\Http\Controllers\Admin\ContactController::class, 'show'])->name('contact.show');
+        Route::get('/contact/{contact}', [\App\Http\Controllers\Admin\ContactController::class, 'show'])->whereNumber('contact')->name('contact.show');
         Route::get('/contact/export', [\App\Http\Controllers\Admin\ContactController::class, 'export'])->name('contact.export');
         Route::get('/contact/export-xlsx', [\App\Http\Controllers\Admin\ContactController::class, 'exportXlsx'])->name('contact.export.xlsx');
 
@@ -720,6 +733,7 @@ Route::middleware(['auth', 'check.suspended', 'role:admin|supervisor|staff'])->p
     // });
 
     Route::get('/clicks/report', [ClickReportController::class, 'index'])->name('clicks.report');
+    Route::get('/clicks/visits/{visit}', [ClickReportController::class, 'showVisit'])->whereNumber('visit')->name('clicks.visit');
     Route::get('/clicks/export', [ClickReportController::class, 'export'])->name('clicks.export');
     Route::post('/clicks/backfill-countries', [ClickReportController::class, 'backfillCountries'])->name('clicks.backfill-countries');
 

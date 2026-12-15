@@ -473,7 +473,7 @@
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             <div class="text-sm text-gray-900">{{ $visit->ip_address }}</div>
                                             @if ($visit->is_unique_visitor)
-                                                <span
+                                                <span title="First visit from this IP address to this page in the last 24 hours"
                                                     class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
                                                     Unique
                                                 </span>
@@ -529,7 +529,7 @@
 
     <!-- Visit Details Modal -->
     <div id="visitDetailsModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden">
-        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+        <div class="relative top-20 mx-auto p-5 border w-full max-w-xl shadow-lg rounded-md bg-white" style="max-height:80vh;overflow-y:auto">
             <div class="mt-3 text-center">
                 <h3 class="text-lg font-medium text-gray-900">Visit Details</h3>
                 <div id="visitDetailsContent" class="mt-2 px-7 py-3">
@@ -800,27 +800,61 @@
                 }, 500); // Small delay to prevent rapid clicks
             };
 
-            // Visit details modal with loading
+            // Visit details modal: real values from the database
             window.showVisitDetails = function(visitId) {
                 const modal = document.getElementById('visitDetailsModal');
                 const content = document.getElementById('visitDetailsContent');
-
                 content.innerHTML =
                     '<div class="text-center"><i class="fas fa-spinner fa-spin"></i> Loading...</div>';
                 modal.classList.remove('hidden');
 
-                // In a real implementation, you'd fetch this data via AJAX
-                setTimeout(() => {
-                    content.innerHTML = `
-                        <div class="text-left space-y-2">
-                            <p><strong>Visit ID:</strong> ${visitId}</p>
-                            <p><strong>Session:</strong> sess_${Math.random().toString(36).substr(2, 9)}</p>
-                            <p><strong>Screen:</strong> 1920x1080</p>
-                            <p><strong>Timezone:</strong> Africa/Lagos</p>
-                            <p><strong>Time on Page:</strong> ${Math.floor(Math.random() * 300)} seconds</p>
-                        </div>
-                    `;
-                }, 800);
+                const url = window.location.pathname.replace(/\/report\/?$/, '') + '/visits/' + encodeURIComponent(visitId);
+                fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+                    .then(response => {
+                        if (!response.ok) throw new Error('HTTP ' + response.status);
+                        return response.json();
+                    })
+                    .then(visit => {
+                        const notRecorded = 'Not recorded';
+                        const rows = [
+                            ['Visit ID', visit.id],
+                            ['Visited at', visit.visited_at],
+                            ['Page', visit.page_url || visit.page],
+                            ['Came from', visit.referrer || 'Direct / unknown'],
+                            ['Time on page', visit.time_on_page !== null && visit.time_on_page !== undefined
+                                ? visit.time_on_page + ' seconds (time the tab was visible)'
+                                : notRecorded],
+                            ['Screen', visit.screen || notRecorded],
+                            ['Timezone', visit.timezone || notRecorded],
+                            ['Device', visit.device || notRecorded],
+                            ['Browser', visit.browser || notRecorded],
+                            ['Platform', visit.platform || notRecorded],
+                            ['Location', visit.location || notRecorded],
+                            ['IP address', visit.ip_address || notRecorded],
+                            ['Session', visit.session_id || notRecorded],
+                            ['First visit from this IP today', visit.is_unique_visitor ? 'Yes' : 'No'],
+                            ['Flagged as bot', visit.is_bot ? 'Yes' : 'No'],
+                            ['User agent', visit.user_agent || notRecorded],
+                        ];
+                        const list = document.createElement('div');
+                        list.className = 'text-left space-y-2 text-sm';
+                        rows.forEach(([label, value]) => {
+                            const row = document.createElement('p');
+                            row.className = 'break-words';
+                            const strong = document.createElement('strong');
+                            strong.textContent = label + ': ';
+                            row.appendChild(strong);
+                            row.appendChild(document.createTextNode(String(value)));
+                            list.appendChild(row);
+                        });
+                        content.replaceChildren(list);
+                    })
+                    .catch(() => {
+                        const message = document.createElement('p');
+                        message.className = 'text-red-600';
+                        message.textContent = 'Could not load this visit. Please try again.';
+                        content.replaceChildren(message);
+                    });
             };
 
             window.closeVisitDetails = function() {

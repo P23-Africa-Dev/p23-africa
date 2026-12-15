@@ -242,6 +242,14 @@
                                                     {{ $application->created_at->format('M d, Y') }}</div>
                                                 <small
                                                     class="text-muted dark:text-gray-400">{{ $application->created_at->format('h:i A') }}</small>
+                                                <div>
+                                                @php $enquiryId = $application->enquiryDetails()['contact_submission_id'] ?? null; @endphp
+                                                @if ($enquiryId)
+                                                    <a href="{{ orgRoute('admin.contact.show', $enquiryId) }}" class="badge bg-info text-decoration-none d-inline-block mt-1" title="Open the original contact enquiry">From enquiry #{{ $enquiryId }}</a>
+                                                @else
+                                                    <span class="badge bg-secondary d-inline-block mt-1" title="Sent through the old consultation form">Legacy form</span>
+                                                @endif
+                                                </div>
                                             </td>
                                             <td>
                                                 <div class="d-flex gap-1">

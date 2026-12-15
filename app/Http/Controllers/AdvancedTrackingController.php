@@ -6,6 +6,7 @@ use App\Models\PageVisit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Jenssegers\Agent\Agent;
+use App\Support\BotDetector;
 
 class AdvancedTrackingController extends Controller
 {
@@ -29,6 +30,10 @@ class AdvancedTrackingController extends Controller
 
     private function handlePageView(Request $request)
     {
+        if (BotDetector::isBot($request)) {
+            return response()->json(['visit_id' => null]);
+        }
+
         $agent = new Agent();
 
         // Determine route name from URL
@@ -84,11 +89,19 @@ class AdvancedTrackingController extends Controller
     private function handleTimeUpdate(Request $request)
     {
         $visitId = $request->input('visit_id');
-        $timeOnPage = $request->input('time_on_page');
+        $timeOnPage = (int) $request->input('time_on_page');
 
-        if ($visitId && $timeOnPage) {
-            PageVisit::where('id', $visitId)->update(['time_on_page' => $timeOnPage]);
+        // Only the page that owns the visit may report its time (signed id), and only upwards.
+        if (!PageVisit::validTimeSignature($visitId, $request->input('sig')) || $timeOnPage < 1) {
+            return response()->json(['status' => 'ignored']);
         }
+
+        $timeOnPage = min($timeOnPage, 1800);
+        PageVisit::where('id', (int) $visitId)
+            ->where(function ($query) use ($timeOnPage) {
+                $query->whereNull('time_on_page')->orWhere('time_on_page', '<', $timeOnPage);
+            })
+            ->update(['time_on_page' => $timeOnPage]);
 
         return response()->json(['status' => 'success']);
     }
