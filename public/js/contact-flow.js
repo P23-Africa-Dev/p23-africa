@@ -9,7 +9,7 @@
     const descriptions = [
         'First, let’s get to know you and your business so we can better understand how to support you.',
         'Tell us where your business wants to go and what challenges you need help solving',
-        'This is the commercial qualification stage.'
+        ''
     ];
     let current = 0;
     let submitting = false;
@@ -130,7 +130,9 @@
         steps.forEach((step, i) => { step.hidden = i !== index; });
         form.dataset.currentStep = String(index + 1);
         document.getElementById('cfTitle').textContent = titles[index];
-        document.getElementById('cfDescription').textContent = descriptions[index];
+        const description = document.getElementById('cfDescription');
+        description.textContent = descriptions[index];
+        description.hidden = !descriptions[index];
         const number = String(index + 1).padStart(2, '0');
         document.getElementById('cfStepNumber').textContent = number;
         document.getElementById('cfStepCount').textContent = `${number} of 03`;
