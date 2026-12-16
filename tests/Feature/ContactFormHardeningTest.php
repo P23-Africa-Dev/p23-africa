@@ -343,6 +343,14 @@ class ContactFormHardeningTest extends TestCase
 
     // ---------- Admin inbox ----------
 
+    public function test_readiness_slide_has_no_subtitle(): void
+    {
+        $script = file_get_contents(public_path('js/contact-flow.js'));
+
+        $this->assertStringNotContainsString('commercial qualification', $script);
+        $this->assertStringContainsString('description.hidden = !descriptions[index];', $script);
+    }
+
     public function test_admin_contacts_show_route_stage_filter_and_funnel(): void
     {
         $this->postJson('/contact', $this->enquiry(['budget_range' => 500, 'name' => 'Resource Person']))->assertOk();
