@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\PageVisit;
+use App\Models\TrackedEvent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Jenssegers\Agent\Agent;
 use App\Support\BotDetector;
+use App\Support\VisitorIds;
 
 class AdvancedTrackingController extends Controller
 {
@@ -67,6 +69,8 @@ class AdvancedTrackingController extends Controller
                 'platform_version' => $agent->version($agent->platform()),
                 'referrer' => $request->input('referrer'),
                 'session_id' => session()->getId(),
+                'visitor_id' => ($ids = VisitorIds::forPageView($request))['visitor'],
+                'visit_session_id' => $ids['session'],
                 'country' => $country,
                 'city' => $city,
                 'timezone' => $request->input('timezone'),
@@ -92,6 +96,67 @@ class AdvancedTrackingController extends Controller
     public function pageTime(Request $request)
     {
         return $this->handleTimeUpdate($request);
+    }
+
+    /**
+     * A call-to-action click or form send reported by js/page-time.js (POST /te).
+     * Only a page that really recorded a visit can report one (signed visit id);
+     * bots are ignored and a double click within 2 seconds counts once.
+     */
+    public function trackEvent(Request $request)
+    {
+        $key = (string) $request->input('key');
+        if (BotDetector::isBot($request)
+            || ! preg_match('/^[a-z][a-z0-9_]{1,59}$/', $key)
+            || ! PageVisit::validTimeSignature($request->input('visit_id'), $request->input('sig'))) {
+            return response()->json(['status' => 'ignored']);
+        }
+
+        $visit = PageVisit::query()->select(['id', 'route_name', 'visitor_id', 'visit_session_id'])->find((int) $request->input('visit_id'));
+        if (! $visit) {
+            return response()->json(['status' => 'ignored']);
+        }
+
+        $repeat = TrackedEvent::where('page_visit_id', $visit->id)->where('event_key', $key)
+            ->where('created_at', '>=', now()->subSeconds(2))->exists();
+        if ($repeat) {
+            return response()->json(['status' => 'ignored']);
+        }
+
+        $label = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $request->input('label'))));
+
+        TrackedEvent::create([
+            'event_key' => $key,
+            'label' => $label === '' ? null : mb_substr($label, 0, 120),
+            'target_url' => self::safeTarget($request->input('target')),
+            'route_name' => $visit->route_name,
+            'page_visit_id' => $visit->id,
+            'visitor_id' => $visit->visitor_id,
+            'visit_session_id' => $visit->visit_session_id,
+            'payload' => $request->input('kind') === 'form' ? ['kind' => 'form'] : null,
+        ]);
+
+        return response()->json(['status' => 'success']);
+    }
+
+    /** Where the CTA led, without query strings or the person part of an email address. */
+    private static function safeTarget(mixed $target): ?string
+    {
+        if (! is_string($target) || $target === '') {
+            return null;
+        }
+        if (preg_match('/^mailto:[^@?]*@([^?]+)/i', $target, $m)) {
+            return 'mailto:@'.mb_substr($m[1], 0, 200);
+        }
+        if (preg_match('/^tel:/i', $target)) {
+            return 'tel:';
+        }
+        $parts = parse_url($target);
+        if (! $parts || empty($parts['host'])) {
+            return null;
+        }
+
+        return mb_substr(($parts['scheme'] ?? 'https').'://'.$parts['host'].($parts['path'] ?? ''), 0, 500);
     }
 
     private function handleTimeUpdate(Request $request)

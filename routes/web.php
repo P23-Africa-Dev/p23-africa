@@ -301,6 +301,16 @@ Route::post("/pv", [\App\Http\Controllers\AdvancedTrackingController::class, "pa
     ->middleware("throttle:120,1")
     ->name("track.page-time");
 
+// Call-to-action clicks and form sends (js/page-time.js), signed the same way as /pv.
+Route::post("/te", [\App\Http\Controllers\AdvancedTrackingController::class, "trackEvent"])
+    ->withoutMiddleware([
+        \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+        \Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class,
+        \App\Http\Middleware\VerifyCsrfToken::class,
+    ])
+    ->middleware("throttle:60,1")
+    ->name("track.event");
+
 // Route::get('/', function () {
 //     return view('welcome');
 // });

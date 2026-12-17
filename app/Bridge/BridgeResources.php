@@ -20,6 +20,7 @@ use App\Models\PlaybookDownload;
 use App\Models\SalesBookDownload;
 use App\Models\ScheduledSession;
 use App\Models\Seat;
+use App\Models\TrackedEvent;
 use App\Models\UltimateFundingDownload;
 use InvalidArgumentException;
 
@@ -70,6 +71,7 @@ final class BridgeResources
         // Applications › Click reports + Expansion guide (high volume → pull only)
         'page_visits' => ['model' => PageVisit::class, 'table' => 'page_visits', 'push' => false],
         'clicks' => ['model' => Click::class, 'table' => 'clicks', 'push' => false],
+        'tracked_events' => ['model' => TrackedEvent::class, 'table' => 'tracked_events', 'push' => false],
     ];
 
     /**

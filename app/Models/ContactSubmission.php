@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsVisitorIds;
 use Illuminate\Database\Eloquent\Model;
 
 class ContactSubmission extends Model
 {
+    use RecordsVisitorIds;
+
     protected $fillable = [
         'name',
         'company_name',

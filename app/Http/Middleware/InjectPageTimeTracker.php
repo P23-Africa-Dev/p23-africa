@@ -33,11 +33,12 @@ class InjectPageTimeTracker
         }
 
         $script = sprintf(
-            '<script src="%s" data-visit="%d" data-sig="%s" data-endpoint="%s" defer></script>',
-            e(asset('js/page-time.js') . '?v=2'),
+            '<script src="%s" data-visit="%d" data-sig="%s" data-endpoint="%s" data-events="%s" defer></script>',
+            e(asset('js/page-time.js') . '?v=3'),
             (int) $visitId,
             e(PageVisit::timeSignature((int) $visitId)),
-            e(url('/pv'))
+            e(url('/pv')),
+            e(url('/te'))
         );
 
         $response->setContent(substr_replace($content, $script . "\n", $position, 0));

@@ -32,6 +32,8 @@ class PageVisit extends Model
         'screen_height',
         'time_on_page',
         'is_bot',
+        'visitor_id',
+        'visit_session_id',
     ];
 
     /** When pages started reporting their time on page (js/page-time.js went live, UTC). */

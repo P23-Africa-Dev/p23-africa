@@ -34,7 +34,7 @@ class PageTimeTest extends TestCase
     {
         $html = $this->withHeader('User-Agent', self::CHROME)->get('/contact')->assertOk()->getContent();
 
-        $this->assertStringContainsString('js/page-time.js?v=2', $html);
+        $this->assertStringContainsString('js/page-time.js?v=3', $html);
         $this->assertStringContainsString('data-endpoint="' . url('/pv') . '"', $html);
         $this->assertStringNotContainsString('data-token=', $html);
     }
