@@ -8,6 +8,7 @@ use App\Models\Click;
 use App\Models\PageVisit;
 use Jenssegers\Agent\Agent;
 use App\Support\BotDetector;
+use App\Support\VisitorIds;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Log;
@@ -35,6 +36,9 @@ class ClickTracker
             $country = self::normalizeCountry($rawCountry);
             $city = self::getCityFromIP($ipAddress);
 
+            // Random first-party ids (no personal data) that link this visit to the session and to a later form.
+            $ids = VisitorIds::forPageView($request);
+
             // Check if this is a unique visitor
             $sessionId = Session::getId();
             $isUniqueVisitor = !PageVisit::where('ip_address', $ipAddress)
@@ -56,6 +60,8 @@ class ClickTracker
                 'platform_version' => $agent->version($agent->platform()),
                 'referrer' => $request->header('referer'),
                 'session_id' => $sessionId,
+                'visitor_id' => $ids['visitor'],
+                'visit_session_id' => $ids['session'],
                 'country' => $country,
                 'city' => $city,
                 'is_unique_visitor' => $isUniqueVisitor,
