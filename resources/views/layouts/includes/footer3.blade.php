@@ -75,6 +75,7 @@
                     </a>
 
                 </div>
+                <a href="tel:+442080921281" class="footer3-nav-link footer3-phone-link">+44 208 0921 281</a>
             </div>
 
             {{-- Column 5: Subscribe to get Updates --}}

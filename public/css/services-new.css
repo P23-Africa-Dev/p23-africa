@@ -1295,6 +1295,11 @@
     display: block;
 }
 
+.footer3-phone-link {
+    margin-top: 16px;
+    white-space: nowrap;
+}
+
 /* Subscribe Form */
 .footer3-form {
     display: flex;
