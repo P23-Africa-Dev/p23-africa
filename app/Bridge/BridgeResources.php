@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\ChatMessage;
 use App\Models\Click;
 use App\Models\ConsultationApplication;
+use App\Models\ContactDraft;
 use App\Models\ContactSubmission;
 use App\Models\Event;
 use App\Models\EventClick;
@@ -17,6 +18,7 @@ use App\Models\Feedback;
 use App\Models\PageVisit;
 use App\Models\Payment;
 use App\Models\PlaybookDownload;
+use App\Models\QuizDraft;
 use App\Models\QuizSubmission;
 use App\Models\SalesBookDownload;
 use App\Models\ScheduledSession;
@@ -69,8 +71,12 @@ final class BridgeResources
         // Applications › BRN
         'brn_submissions' => ['model' => BrnSubmission::class, 'table' => 'brn_submissions', 'push' => true],
 
-        // Applications › Readiness assessments (finished only; unfinished ones stay in quiz_drafts)
+        // Applications › Readiness assessments
         'quiz_submissions' => ['model' => QuizSubmission::class, 'table' => 'quiz_submissions', 'push' => true],
+        // Unfinished assessments and contact forms, saved step by step. The engine
+        // lists them and turns abandoned ones with an email into CRM leads.
+        'quiz_drafts' => ['model' => QuizDraft::class, 'table' => 'quiz_drafts', 'push' => true],
+        'contact_drafts' => ['model' => ContactDraft::class, 'table' => 'contact_drafts', 'push' => true],
 
         // Applications › Click reports + Expansion guide (high volume → pull only)
         'page_visits' => ['model' => PageVisit::class, 'table' => 'page_visits', 'push' => false],
