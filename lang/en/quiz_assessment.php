@@ -254,8 +254,6 @@ return [
         'plans' => 'African expansion plans',
         'plans_ph' => 'Briefly describe your goals, timeline, and what you hope to achieve in Africa...',
         'intake_hint' => '14 diagnostic questions across 7 readiness categories · Instant tailored scorecard.',
-        'privacy' => 'P23 Africa saves your answers as you go so we can send you your scorecard and follow up about your expansion. See our :link.',
-        'privacy_link' => 'Privacy Policy',
         'start' => 'Start Assessment',
         'error_required' => 'Please fill in your full name, work email and company name to continue.',
         'error_email' => 'Please enter a valid work email address.',

@@ -254,8 +254,6 @@ return [
         'plans' => 'Expansieplannen in Afrika',
         'plans_ph' => 'Beschrijf kort uw doelen, planning en wat u in Afrika wilt bereiken...',
         'intake_hint' => '14 diagnostische vragen in 7 categorieën · Direct een persoonlijk rapport.',
-        'privacy' => 'P23 Africa slaat uw antwoorden tussentijds op om u uw rapport te sturen en contact met u op te nemen over uw expansie. Zie ons :link.',
-        'privacy_link' => 'Privacybeleid',
         'start' => 'Start de beoordeling',
         'error_required' => 'Vul uw volledige naam, zakelijk e-mailadres en bedrijfsnaam in om door te gaan.',
         'error_email' => 'Vul een geldig zakelijk e-mailadres in.',
