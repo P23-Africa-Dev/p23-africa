@@ -25,6 +25,7 @@
                 <ul class="footer3-nav-list">
                     <li><a href="{{ locale_route('about') }}" class="footer3-nav-link">{{ __('footer.about_us') }}</a></li>
                     <li><a href="{{ locale_route('brn') }}" class="footer3-nav-link">{{ __('footer.business_network') }}</a></li>
+                    <li><a href="{{ locale_route('quiz') }}" class="footer3-nav-link">{{ __('nav.quiz') }}</a></li>
                 </ul>
             </div>
 
