@@ -17,6 +17,7 @@ use App\Models\Feedback;
 use App\Models\PageVisit;
 use App\Models\Payment;
 use App\Models\PlaybookDownload;
+use App\Models\QuizSubmission;
 use App\Models\SalesBookDownload;
 use App\Models\ScheduledSession;
 use App\Models\Seat;
@@ -67,6 +68,9 @@ final class BridgeResources
 
         // Applications › BRN
         'brn_submissions' => ['model' => BrnSubmission::class, 'table' => 'brn_submissions', 'push' => true],
+
+        // Applications › Readiness assessments (finished only; unfinished ones stay in quiz_drafts)
+        'quiz_submissions' => ['model' => QuizSubmission::class, 'table' => 'quiz_submissions', 'push' => true],
 
         // Applications › Click reports + Expansion guide (high volume → pull only)
         'page_visits' => ['model' => PageVisit::class, 'table' => 'page_visits', 'push' => false],

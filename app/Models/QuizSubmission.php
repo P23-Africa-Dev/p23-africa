@@ -2,11 +2,19 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsVisitorIds;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * A finished African Market Entry Readiness Assessment. Mirrored to the
+ * Marketing Engine (see App\Bridge\BridgeResources). Unfinished ones are QuizDraft.
+ */
 class QuizSubmission extends Model
 {
+    use RecordsVisitorIds;
+
     protected $fillable = [
+        'draft_key',
         'full_name',
         'email',
         'phone',
@@ -27,6 +35,7 @@ class QuizSubmission extends Model
         'category_scores',
         'locale',
         'ip_address',
+        'user_agent',
     ];
 
     protected $casts = [
@@ -38,4 +47,9 @@ class QuizSubmission extends Model
         'max_score' => 'integer',
         'percentage' => 'integer',
     ];
+
+    public function draft()
+    {
+        return $this->hasOne(QuizDraft::class, 'quiz_submission_id');
+    }
 }

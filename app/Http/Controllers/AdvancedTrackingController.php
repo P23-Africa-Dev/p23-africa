@@ -241,7 +241,7 @@ class AdvancedTrackingController extends Controller
             'About_Page' => 'About Us',
             'Service_Page' => 'Our Services',
             'Sales_Page' => 'Sales',
-            'Quiz_Page' => 'Sales Quiz',
+            'Quiz_Page' => 'Readiness Quiz',
             'BRN_Page' => 'BRN Program',
             'BRN_Form_Page' => 'BRN Interest Form',
             'Quiz_Start_Page' => 'Quiz Start',

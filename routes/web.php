@@ -347,6 +347,14 @@ Route::middleware(['auth', 'check.suspended', 'resolve.org', 'role:admin|supervi
             Route::post('/contact/incomplete/{draft}/follow-up', [\App\Http\Controllers\Admin\ContactDraftController::class, 'followUp'])->whereNumber('draft')->name('contact.drafts.follow-up');
             Route::delete('/contact/incomplete/{draft}', [\App\Http\Controllers\Admin\ContactDraftController::class, 'destroy'])->whereNumber('draft')->name('contact.drafts.destroy');
 
+            // Readiness assessments (/quiz/start): finished ones, and unfinished ones saved step by step.
+            Route::get('/quiz-assessments/incomplete', [\App\Http\Controllers\Admin\QuizDraftController::class, 'index'])->name('quiz.drafts.index');
+            Route::get('/quiz-assessments/incomplete/{draft}', [\App\Http\Controllers\Admin\QuizDraftController::class, 'show'])->whereNumber('draft')->name('quiz.drafts.show');
+            Route::post('/quiz-assessments/incomplete/{draft}/follow-up', [\App\Http\Controllers\Admin\QuizDraftController::class, 'followUp'])->whereNumber('draft')->name('quiz.drafts.follow-up');
+            Route::delete('/quiz-assessments/incomplete/{draft}', [\App\Http\Controllers\Admin\QuizDraftController::class, 'destroy'])->whereNumber('draft')->name('quiz.drafts.destroy');
+            Route::get('/quiz-assessments', [\App\Http\Controllers\Admin\QuizAssessmentController::class, 'index'])->name('quiz.index');
+            Route::get('/quiz-assessments/{submission}', [\App\Http\Controllers\Admin\QuizAssessmentController::class, 'show'])->whereNumber('submission')->name('quiz.show');
+
             Route::get('/contact', [\App\Http\Controllers\Admin\ContactController::class, 'index'])->name('contact.index');
             Route::get('/contact/{contact}', [\App\Http\Controllers\Admin\ContactController::class, 'show'])->whereNumber('contact')->name('contact.show');
             Route::get('/contact/export', [\App\Http\Controllers\Admin\ContactController::class, 'export'])->name('contact.export');
@@ -561,6 +569,14 @@ Route::middleware(['auth', 'check.suspended', 'role:admin|supervisor|staff'])->p
         Route::get('/contact/incomplete/{draft}', [\App\Http\Controllers\Admin\ContactDraftController::class, 'show'])->whereNumber('draft')->name('contact.drafts.show');
         Route::post('/contact/incomplete/{draft}/follow-up', [\App\Http\Controllers\Admin\ContactDraftController::class, 'followUp'])->whereNumber('draft')->name('contact.drafts.follow-up');
         Route::delete('/contact/incomplete/{draft}', [\App\Http\Controllers\Admin\ContactDraftController::class, 'destroy'])->whereNumber('draft')->name('contact.drafts.destroy');
+
+        // Readiness assessments (/quiz/start): finished ones, and unfinished ones saved step by step.
+        Route::get('/quiz-assessments/incomplete', [\App\Http\Controllers\Admin\QuizDraftController::class, 'index'])->name('quiz.drafts.index');
+        Route::get('/quiz-assessments/incomplete/{draft}', [\App\Http\Controllers\Admin\QuizDraftController::class, 'show'])->whereNumber('draft')->name('quiz.drafts.show');
+        Route::post('/quiz-assessments/incomplete/{draft}/follow-up', [\App\Http\Controllers\Admin\QuizDraftController::class, 'followUp'])->whereNumber('draft')->name('quiz.drafts.follow-up');
+        Route::delete('/quiz-assessments/incomplete/{draft}', [\App\Http\Controllers\Admin\QuizDraftController::class, 'destroy'])->whereNumber('draft')->name('quiz.drafts.destroy');
+        Route::get('/quiz-assessments', [\App\Http\Controllers\Admin\QuizAssessmentController::class, 'index'])->name('quiz.index');
+        Route::get('/quiz-assessments/{submission}', [\App\Http\Controllers\Admin\QuizAssessmentController::class, 'show'])->whereNumber('submission')->name('quiz.show');
 
         Route::get('/contact', [\App\Http\Controllers\Admin\ContactController::class, 'index'])->name('contact.index');
         Route::get('/contact/{contact}', [\App\Http\Controllers\Admin\ContactController::class, 'show'])->whereNumber('contact')->name('contact.show');
