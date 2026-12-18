@@ -22,8 +22,8 @@ Artisan::command('inspire', function () {
     ->withoutOverlapping()
     ->onOneServer();
 
-// Delete incomplete contact drafts older than 90 days (ContactDraft::prunable).
-\Illuminate\Support\Facades\Schedule::command('model:prune', ['--model' => [\App\Models\ContactDraft::class]])
+// Delete incomplete contact drafts and unfinished readiness assessments older than 90 days (::prunable).
+\Illuminate\Support\Facades\Schedule::command('model:prune', ['--model' => [\App\Models\ContactDraft::class, \App\Models\QuizDraft::class]])
     ->dailyAt('03:30')
     ->timezone(config('services.contact_digest.timezone', 'Europe/London'))
     ->withoutOverlapping();

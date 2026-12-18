@@ -2352,3 +2352,44 @@ body {
         page-break-inside: avoid;
     }
 }
+
+/* ==========================================================
+   Readiness assessment: privacy note, anti-bot field, no-gap banner
+   ========================================================== */
+.quiz-hp {
+    position: absolute !important;
+    left: -10000px !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.assessment-privacy-note {
+    margin: 18px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #64748b;
+}
+
+.assessment-privacy-note a {
+    color: #0a3d43;
+    text-decoration: underline;
+}
+
+.scorecard-risk-banner--ok {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+}
+
+.scorecard-risk-banner--ok .scorecard-risk-icon {
+    background: #d1fae5;
+    color: #059669;
+}
+
+.scorecard-risk-banner--ok .scorecard-risk-kicker {
+    color: #047857;
+}
+
+.scorecard-risk-banner--ok .scorecard-risk-cat {
+    color: #064e3b;
+}

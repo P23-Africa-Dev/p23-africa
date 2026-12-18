@@ -180,7 +180,9 @@ return function (bool $localized): void {
         return view('start-quiz');
     })->name($name('start-quiz'));
 
-    Route::post('/submit-challenge', [QuizController::class, 'submitChallenge']);
+    // Readiness assessment: finished assessment, and step-by-step progress saving.
+    Route::post('/submit-challenge', [QuizController::class, 'submitChallenge'])->middleware('throttle:10,1,quiz-submit')->name($name('quiz.submit'));
+    Route::post('/quiz/draft', [QuizController::class, 'saveDraft'])->middleware('throttle:60,1,quiz-draft')->name($name('quiz.draft'));
 
     Route::post('/book-seat/{event_id}', [SeatController::class, 'store'])->name($name('seats.store'));
 
