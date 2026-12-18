@@ -2342,6 +2342,7 @@
         object-fit: cover;
         display: block;
         background: #072620;
+        cursor: pointer;
     }
 
     .home-video-facade {
@@ -3459,26 +3460,34 @@
                 });
             }
 
-            // Self-Hosted Native HTML5 Video Player (Click-to-Play Inline, Zero External Redirects)
+            // Self-Hosted Native HTML5 Video Player (Click-to-Play/Pause Inline, No Native Controls)
             const videoPlayer = document.getElementById('homeVideoPlayer');
             const videoFacade = document.getElementById('homeVideoFacade');
             if (videoPlayer && videoFacade) {
                 videoFacade.addEventListener('click', function() {
                     videoFacade.hidden = true;
-                    videoPlayer.controls = true;
-                    if (videoPlayer.currentTime < 0.2) {
+                    if (videoPlayer.ended || videoPlayer.currentTime < 0.2) {
                         videoPlayer.currentTime = 0;
                     }
                     const playPromise = videoPlayer.play();
                     if (playPromise && typeof playPromise.catch === 'function') {
                         playPromise.catch(function() {
-                            videoPlayer.controls = true;
+                            videoFacade.hidden = false;
                         });
                     }
                 });
 
+                videoPlayer.addEventListener('click', function() {
+                    if (videoPlayer.paused) {
+                        videoFacade.hidden = true;
+                        videoPlayer.play();
+                    } else {
+                        videoPlayer.pause();
+                        videoFacade.hidden = false;
+                    }
+                });
+
                 videoPlayer.addEventListener('ended', function() {
-                    videoPlayer.controls = false;
                     videoFacade.hidden = false;
                 });
             }
