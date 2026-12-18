@@ -3,69 +3,30 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
-use Illuminate\Mail\Mailables\Content;
-use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
 class ChallengeSubmission extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public $challenge1;
-    public $challenge2;
-    public $challenge3;
-    public $label;
-    public $email;
-    public $name;
+    public array $data;
 
-    /**
-     * Create a new message instance.
-     */
-    public function __construct($data)
+    public function __construct(array $data)
     {
-        $this->challenge1 = $data['challenge1'] ?? '';
-        $this->challenge2 = $data['challenge2'] ?? '';
-        $this->challenge3 = $data['challenge3'] ?? '';
-        $this->label      = $data['label'] ?? '';
-        $this->email = $data['email'] ?? '';
-        $this->name = $data['name'];
+        $this->data = $data;
     }
-
 
     public function build()
     {
-        return $this->subject('New Challenge Submission from Quiz')
-            ->view('emails.challenge-submission');
+        $company = $this->data['company_name'] ?? $this->data['name'] ?? 'New Lead';
+        $tier = $this->data['tier_name'] ?? $this->data['label'] ?? 'Assessment';
+
+        return $this->subject("New Market Entry Readiness Assessment: {$company} ({$tier})")
+            ->view('emails.challenge-submission')
+            ->with(['data' => $this->data]);
     }
-    
 
-    /**
-     * Get the message envelope.
-     */
-    // public function envelope(): Envelope
-    // {
-    //     return new Envelope(
-    //         subject: 'Challenge Submission',
-    //     );
-    // }
-
-    /**
-     * Get the message content definition.
-     */
-    // public function content(): Content
-    // {
-    //     return new Content(
-    //         view: 'view.name',
-    //     );
-    // }
-
-    /**
-     * Get the attachments for the message.
-     *
-     * @return array<int, \Illuminate\Mail\Mailables\Attachment>
-     */
     public function attachments(): array
     {
         return [];

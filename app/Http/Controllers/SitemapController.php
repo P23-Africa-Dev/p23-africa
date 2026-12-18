@@ -36,9 +36,6 @@ class SitemapController extends Controller
             '/playbook/ultimate-funding',
             '/quiz',
             '/quiz/start',
-            '/quiz/result/fragile-funnel',
-            '/quiz/result/hidden-powerhouse',
-            '/quiz/result/cloudy-climber',
             '/privacy-policy',
             '/terms-and-conditions',
         ];

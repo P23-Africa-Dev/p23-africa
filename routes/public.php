@@ -170,9 +170,9 @@ return function (bool $localized): void {
     Route::get('/res/archive/list', [ResourceHubController::class, 'archiveList'])->name($name('archive-list'));
     Route::get('/res/archive/search', [ResourceHubController::class, 'searchArchive'])->name($name('archive.search'));
 
-    Route::get('/quiz/result/fragile-funnel', fn () => view('quiz-answers.result-a'))->name($name('fragile-funnel'));
-    Route::get('/quiz/result/hidden-powerhouse', fn () => view('quiz-answers.result-b'))->name($name('hidden-powerhouse'));
-    Route::get('/quiz/result/cloudy-climber', fn () => view('quiz-answers.result-c'))->name($name('cloudy-climber'));
+    Route::get('/quiz/result/fragile-funnel', fn () => redirect()->to(locale_route('quiz'), 301))->name($name('fragile-funnel'));
+    Route::get('/quiz/result/hidden-powerhouse', fn () => redirect()->to(locale_route('quiz'), 301))->name($name('hidden-powerhouse'));
+    Route::get('/quiz/result/cloudy-climber', fn () => redirect()->to(locale_route('quiz'), 301))->name($name('cloudy-climber'));
 
     Route::get('/quiz/start', function () {
         ClickTracker::track('Quiz_Start_Page');
