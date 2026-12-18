@@ -57,9 +57,12 @@ trait HasContentTranslations
                 $value = is_string($value) ? trim($value) : null;
 
                 if ($value === null || $value === '') {
+                    // Delete per model so observers (Marketing Engine bridge) fire.
                     $this->contentTranslations()
                         ->where('locale', $locale)
                         ->where('field', $field)
+                        ->get()
+                        ->each
                         ->delete();
                     continue;
                 }

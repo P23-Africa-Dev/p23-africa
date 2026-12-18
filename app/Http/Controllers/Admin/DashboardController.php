@@ -69,8 +69,8 @@ class DashboardController extends Controller
                     UltimateFundingDownload::where('created_at', '>=', now()->subDays(30))->count();
 
                 if ($isAdmin) {
-                    $stats['african_expansion_visits'] = PageVisit::where('route_name', 'African_Expansion_Landing_Page')->count();
-                    $stats['african_expansion_downloads'] = PageVisit::where('route_name', 'African_Expansion_Guide_Download')->count();
+                    $stats['african_expansion_visits'] = PageVisit::humans()->where('route_name', 'African_Expansion_Landing_Page')->count();
+                    $stats['african_expansion_downloads'] = PageVisit::humans()->where('route_name', 'African_Expansion_Guide_Download')->count();
                 }
             }
 

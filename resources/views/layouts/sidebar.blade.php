@@ -165,8 +165,12 @@
                         @if (auth()->user() &&
                                 auth()->user()->hasRole(['admin', 'supervisor']))
                             <a href="{{ url($sidebarOrgPrefix . '/admin/contact') }}"
-                                class="sidebar-subitem {{ request()->routeIs('admin.contact.*', 'org.admin.contact.*') ? 'active' : '' }}">
+                                class="sidebar-subitem {{ request()->routeIs('admin.contact.*', 'org.admin.contact.*') && !request()->routeIs('admin.contact.drafts.*', 'org.admin.contact.drafts.*') ? 'active' : '' }}">
                                 <i class="bi bi-envelope"></i><span>Contact Submissions</span>
+                            </a>
+                            <a href="{{ url($sidebarOrgPrefix . '/admin/contact/incomplete') }}"
+                                class="sidebar-subitem {{ request()->routeIs('admin.contact.drafts.*', 'org.admin.contact.drafts.*') ? 'active' : '' }}">
+                                <i class="bi bi-hourglass-split"></i><span>Incomplete Enquiries</span>
                             </a>
                         @endif
                     </div>

@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsVisitorIds;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ConsultationApplication extends Model
 {
+    use RecordsVisitorIds;
+
     protected $fillable = [
         'booking_token',
         'name',

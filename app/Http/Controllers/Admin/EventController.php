@@ -2,22 +2,16 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Events\SaveEvent;
+use App\Actions\Events\SendEventEmails;
 use App\Http\Controllers\Controller;
-use App\Mail\EventFeedbackMail;
-use App\Mail\EventReminderMail;
 use App\Models\Event;
 use App\Models\EventClick;
 use App\Models\EventClickLog;
-use App\Models\EventUpdateHistory;
-use App\Models\Seat;
 use App\Services\EventUpdateNotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
-use Mews\Purifier\Facades\Purifier;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
 
@@ -90,36 +84,10 @@ class EventController extends Controller
             'display.required' => 'Please select where to display this event.',
         ]);
 
-        if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('events', 'public');
-        }
+        $imagePath = $request->hasFile('image') ? $request->file('image')->store('events', 'public') : null;
+        unset($validated['image']);
 
-        $validated['slug'] = Str::slug($validated['title']);
-
-        if ($validated['visibility'] === 'public') {
-            // Auto-prepend https:// if not present
-            $link = $request->link;
-            if ($link && !preg_match('/^https?:\/\//', $link)) {
-                $link = 'https://' . $link;
-            }
-            $validated['link'] = $link;
-        } else {
-            $validated['link'] = null; // clear for private
-        }
-
-        // Handle booking fields
-        $bookingFields = $request->input('booking_fields', ['name', 'email']);
-        $validated['booking_fields'] = is_array($bookingFields) ? $bookingFields : ['name', 'email'];
-
-        // Sanitize description and generate slug
-        $validated['description'] = Purifier::clean($request->description); // Sanitize HTML
-
-        // Event::create($request->all());
-        $event = Event::create($validated);
-        $event->syncTranslations(
-            $this->cleanEventTranslations($request->input('translations', [])),
-            ['title', 'subtitle', 'description', 'venue']
-        );
+        $event = app(SaveEvent::class)->create($validated, (array) $request->input('translations', []), $imagePath);
 
         activity()
             ->causedBy(Auth::user())
@@ -180,78 +148,30 @@ class EventController extends Controller
             'display.required' => 'Please select where to display this event.',
         ]);
 
-        // Remove current image if requested
-        if ($request->has('remove_image') && $event->image) {
-            Storage::disk('public')->delete($event->image);
-            $validated['image'] = null;
-        }
-
-        // Upload new image if provided
+        // Image: new upload replaces, "remove_image" clears, otherwise keep.
+        $imagePath = null;
         if ($request->hasFile('image')) {
-            // Delete old image
-            if ($event->image) {
-                Storage::disk('public')->delete($event->image);
-            }
-
-            $validated['image'] = $request->file('image')->store('events', 'public');
-        } else {
-            // Keep the old image if no new one and not removed
-            unset($validated['image']);
+            $imagePath = $request->file('image')->store('events', 'public');
+        } elseif ($request->has('remove_image') && $event->image) {
+            $imagePath = false;
         }
-
-        // Handle link formatting for public events
-        if ($event->visibility === 'public' && $request->link) {
-            // Auto-prepend https:// if not present
-            $link = $request->link;
-            if ($link && !preg_match('/^https?:\/\//', $link)) {
-                $link = 'https://' . $link;
-            }
-            $validated['link'] = $link;
-        }
-
-        // Handle booking fields
-        $bookingFields = $request->input('booking_fields', ['name', 'email']);
-        $validated['booking_fields'] = is_array($bookingFields) ? $bookingFields : ['name', 'email'];
-
-        // Sanitize and slugify
-        $validated['description'] = Purifier::clean($request->description);
-        $validated['slug'] = Str::slug($validated['title']);
-
-        $changes = $notificationService->detectChanges($event, $validated);
-        $notifiedCount = 0;
-        $updateHistory = null;
+        unset($validated['image']);
+        $oldImage = $event->image;
 
         try {
-            DB::transaction(function () use (
+            $result = app(SaveEvent::class)->update(
                 $event,
                 $validated,
+                (array) $request->input('translations', []),
+                $imagePath,
                 $notifyAttendees,
-                $changes,
-                &$updateHistory
-            ) {
-                $event->update($validated);
-                $event->syncTranslations(
-                    $this->cleanEventTranslations($request->input('translations', [])),
-                    ['title', 'subtitle', 'description', 'venue']
-                );
+                Auth::id()
+            );
+            $changes = $result['changes'];
+            $notifiedCount = $result['notified'];
 
-                $updateHistory = EventUpdateHistory::create([
-                    'event_id' => $event->id,
-                    'updated_by' => Auth::id(),
-                    'changed_fields' => $changes['changed_fields'],
-                    'old_values' => $changes['old_values'],
-                    'new_values' => $changes['new_values'],
-                    'notifications_requested' => $notifyAttendees,
-                    'notified_attendees_count' => 0,
-                ]);
-            });
-
-            if ($notifyAttendees && !empty($changes['changed_fields'])) {
-                $notifiedCount = $notificationService->sendNotifications($event, $changes, Auth::id());
-
-                if ($updateHistory) {
-                    $updateHistory->update(['notified_attendees_count' => $notifiedCount]);
-                }
+            if ($imagePath !== null && $oldImage) {
+                Storage::disk('public')->delete($oldImage);
             }
         } catch (\Throwable $exception) {
             Log::error('Event update failed', [
@@ -315,42 +235,15 @@ class EventController extends Controller
     public function sendReminder(Request $request, $eventId)
     {
         $event = Event::with('seats')->findOrFail($eventId);
-        $type = $request->input('type', '24hr'); // Default to 24hr if not specified
+        $type = $request->input('type', '24hr') === '15min' ? '15min' : '24hr';
 
         if ($event->seats->isEmpty()) {
             return back()->with('error', 'No registered attendees for this event.');
         }
 
-        $sentCount = 0;
-        $failedCount = 0;
-
-        foreach ($event->seats as $seat) {
-            if (empty($seat->email)) {
-                continue;
-            }
-
-            try {
-                $firstName = explode(' ', $seat->name)[0] ?? 'Guest';
-
-                $link = $event->visibility === 'public'
-                    ? $event->link
-                    : route('private.access', ['slug' => $event->slug, 'code' => $seat->seat_code]);
-
-                Mail::to($seat->email)->send(new EventReminderMail($seat, $event, $link, $firstName));
-                $sentCount++;
-            } catch (\Exception $e) {
-                $failedCount++;
-                Log::error("Failed to send {$type} reminder to {$seat->email} for event '{$event->title}': " . $e->getMessage());
-            }
-        }
-
-        // Mark reminder as sent
-        if ($type === '24hr') {
-            $event->reminder_24hr_sent_at = now();
-        } else {
-            $event->reminder_15min_sent_at = now();
-        }
-        $event->save();
+        $result = app(SendEventEmails::class)->reminders($event, $type);
+        $sentCount = $result['sent'];
+        $failedCount = $result['failed'];
 
         activity()
             ->causedBy(Auth::user())
@@ -367,11 +260,7 @@ class EventController extends Controller
 
     public function sendFeedback(Event $event)
     {
-        $bookings = Seat::where('event_id', $event->id)->get();
-
-        foreach ($bookings as $booking) {
-            Mail::to($booking->email)->send(new EventFeedbackMail($event, $booking));
-        }
+        app(SendEventEmails::class)->feedbackRequests($event);
 
         return redirect()->back()->with('success', 'Feedback emails sent to attendees.');
     }
@@ -493,18 +382,5 @@ class EventController extends Controller
         ];
 
         return response()->json($fields);
-    }
-
-    private function cleanEventTranslations(array $translations): array
-    {
-        foreach (['fr', 'de', 'nl'] as $locale) {
-            if (!isset($translations[$locale]['description'])) {
-                continue;
-            }
-
-            $translations[$locale]['description'] = Purifier::clean($translations[$locale]['description']);
-        }
-
-        return $translations;
     }
 }

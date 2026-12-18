@@ -13,10 +13,17 @@ class ContactLeadAssessment
      */
     public function evaluate(array $answers): array
     {
-        $budget = (float) ($answers['budget_range'] ?? 0);
+        $rawBudget = $answers['budget_range'] ?? null;
         $routes = config('contact.budget_routes', []);
         $min = (float) ($routes['consultation_min'] ?? 1500);
         $max = (float) ($routes['consultation_max'] ?? 2500);
+
+        // No budget given means "not sure yet": talk it through on a discovery call.
+        if ($rawBudget === null || (is_string($rawBudget) && trim($rawBudget) === '')) {
+            return $this->discovery();
+        }
+
+        $budget = (float) $rawBudget;
 
         if ($budget < $min) {
             return [
@@ -34,6 +41,11 @@ class ContactLeadAssessment
             ];
         }
 
+        return $this->discovery();
+    }
+
+    private function discovery(): array
+    {
         return [
             'route' => 'discovery', 'title' => 'Schedule your discovery call',
             'description' => 'Pick a convenient date and time for a discovery call with our team.',

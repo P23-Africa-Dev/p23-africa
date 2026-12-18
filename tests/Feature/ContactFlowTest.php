@@ -6,6 +6,7 @@ use App\Mail\ContactFormMail;
 use App\Models\ConsultationApplication;
 use App\Models\ContactSubmission;
 use App\Models\User;
+use App\Support\AssessmentToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -33,7 +34,7 @@ class ContactFlowTest extends TestCase
             'email' => 'contact-flow@example.test', 'phone' => '8012345678', 'country_code' => '+234',
             'role' => 'Founder', 'industry' => 'Manufacturing',
             'company_website' => 'https://example.test',
-            'selected_services' => ['Market Entry & Expansion', 'Distributor & Partner Development'],
+            'selected_services' => ['Market Entry & Expansion', 'Finding & Verifying Distributors'],
             'expansion_markets' => ['Nigeria', 'Ghana'], 'message' => 'Find a distributor and test buyer demand.',
             'referral_source' => 'LinkedIn', 'start_timeline' => 'Within the next month',
             'budget_range' => 12000, 'additional_notes' => 'Our team is based in London.',
@@ -58,22 +59,23 @@ class ContactFlowTest extends TestCase
     public function test_missing_step_answers_are_rejected_and_a_corrected_retry_is_saved(): void
     {
         $data = $this->enquiry();
-        unset($data['company_website'], $data['start_timeline']);
+        unset($data['referral_source'], $data['start_timeline']);
         $data['selected_services'] = [];
         $this->postJson('/contact', $data)->assertUnprocessable()
-            ->assertJsonValidationErrors(['company_website', 'selected_services', 'start_timeline']);
+            ->assertJsonValidationErrors(['referral_source', 'selected_services', 'start_timeline']);
         $this->assertDatabaseCount('contact_submissions', 0);
         $this->postJson('/contact', $this->enquiry())->assertOk()->assertJson(['success' => true]);
         $this->assertDatabaseCount('contact_submissions', 1);
     }
 
-    public function test_invalid_service_timeline_and_empty_markets_are_rejected(): void
+    public function test_invalid_service_and_timeline_are_rejected(): void
     {
         $data = array_replace($this->enquiry(), [
             'selected_services' => ['Invalid service'], 'expansion_markets' => [], 'start_timeline' => 'Invalid timeline',
         ]);
         $this->postJson('/contact', $data)->assertUnprocessable()
-            ->assertJsonValidationErrors(['selected_services.0', 'expansion_markets', 'start_timeline']);
+            ->assertJsonValidationErrors(['selected_services.0', 'start_timeline'])
+            ->assertJsonMissingValidationErrors(['expansion_markets']);
         Mail::assertNothingSent();
     }
 
@@ -185,7 +187,7 @@ class ContactFlowTest extends TestCase
             'expansion_markets' => ['Nigeria'],
             'budget_range' => 3500,
         ];
-        $discoveryToken = rtrim(strtr(base64_encode(json_encode($discoveryPayload)), '+/', '-_'), '=');
+        $discoveryToken = AssessmentToken::encode($discoveryPayload);
 
         $this->get('/contact/discovery-call?assessment=' . urlencode($discoveryToken))
             ->assertOk()
@@ -196,7 +198,7 @@ class ContactFlowTest extends TestCase
             'outcome' => 'consultation',
             'budget_range' => 2000,
         ]);
-        $consultationToken = rtrim(strtr(base64_encode(json_encode($consultationPayload)), '+/', '-_'), '=');
+        $consultationToken = AssessmentToken::encode($consultationPayload);
 
         $this->get('/contact/consultation/schedule?assessment=' . urlencode($consultationToken))
             ->assertOk()

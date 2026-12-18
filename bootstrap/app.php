@@ -21,10 +21,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: [
             'locale_choice',
             'locale_prompt',
+            // Random analytics ids, read on the server only (App\Support\VisitorIds).
+            'p23_vid',
+            'p23_sid',
         ]);
 
         $middleware->web(append: [
             \App\Http\Middleware\VerifyCsrfToken::class,
+            \App\Http\Middleware\InjectPageTimeTracker::class,
         ]);
 
         $middleware->alias([

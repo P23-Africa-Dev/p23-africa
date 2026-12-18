@@ -17,7 +17,7 @@
 @endphp
 <section class="cf-stage" aria-label="Contact P23 Africa">
     <noscript><p class="cf-alert">Please enable JavaScript to use this three-step enquiry form.</p></noscript>
-    <form id="contactFlow" class="cf-form" method="POST" action="{{ route('contact.submit') }}" data-resource-url="{{ locale_route('resource-hub') }}" data-consultation-url="{{ locale_route('contact.consultation.schedule') }}" data-discovery-url="{{ locale_route('contact.discovery.schedule') }}" novalidate>
+    <form id="contactFlow" class="cf-form" method="POST" action="{{ route('contact.submit') }}" data-resource-url="{{ locale_route('resource-hub') }}" data-consultation-url="{{ locale_route('contact.consultation.schedule') }}" data-discovery-url="{{ locale_route('contact.discovery.schedule') }}" data-token-url="{{ route('contact.token') }}" data-funnel-url="{{ route('contact.funnel') }}" data-draft-url="{{ route('contact.draft') }}" novalidate>
                             @csrf
         <input type="hidden" name="form_flow" value="contact-v2">
         <div class="cf-badge" aria-hidden="true">
@@ -32,6 +32,7 @@
                                             </div>
             <h1 id="cfTitle" tabindex="-1">Business Overview</h1>
             <p id="cfDescription">First, let’s get to know you and your business so we can better understand how to support you.</p>
+            <p class="cf-restored" id="cfRestored" role="status" hidden>Welcome back! We've filled in the answers you gave before. <button type="button" id="cfStartOver">Start over</button></p>
         </header>
         <div id="cfStatus" class="cf-alert" role="status" aria-live="polite" @if (!session('success') && !session('error') && !$errors->any()) hidden @endif>
             @if (session('success')) {{ session('success') }} @elseif (session('error')) {{ session('error') }} @elseif ($errors->any()) Please check the highlighted fields and try again. @endif
@@ -40,12 +41,12 @@
             <fieldset class="cf-step cf-overview" data-step="1">
                 <legend class="cf-sr-only">Business Overview</legend>
                 <div class="cf-column">
-                    <div class="cf-field">
+                    <div class="cf-field cf-required">
                         <label for="cfName" class="cf-sr-only">Full Name</label>
                         <input id="cfName" name="name" autocomplete="name" placeholder="Full Name" maxlength="255" required value="{{ old('name') }}" aria-describedby="error-name">
                         <span class="cf-error" id="error-name">@error('name'){{ $message }}@enderror</span>
                                         </div>
-                    <div class="cf-field">
+                    <div class="cf-field cf-required">
                         <div class="cf-phone">
                             <div class="cf-country">
                                 <label class="cf-sr-only" for="cfCountry">Phone country code</label>
@@ -57,23 +58,23 @@
                                     @endforeach
                                 </select>
                                     </div>
-                            <div class="cf-phone-number"><span id="cfDialCode" aria-hidden="true">+44</span><label class="cf-sr-only" for="cfPhone">Phone Number</label><input type="tel" id="cfPhone" name="phone" autocomplete="tel-national" maxlength="20" pattern="[0-9 ()+\-]{5,20}" required value="{{ old('phone') }}" aria-describedby="error-phone"></div>
+                            <div class="cf-phone-number"><span id="cfDialCode" aria-hidden="true">+44</span><label class="cf-sr-only" for="cfPhone">Phone Number (WhatsApp preferred)</label><input type="tel" id="cfPhone" name="phone" placeholder="WhatsApp number (preferred)" data-placeholders="WhatsApp number (preferred)|WhatsApp no. (preferred)|WhatsApp (preferred)|Phone number" autocomplete="tel-national" maxlength="20" pattern="[0-9 \(\)+\-]{5,20}" required value="{{ old('phone') }}" aria-describedby="error-phone"></div>
                                         </div>
                         <span class="cf-error" id="error-phone">@error('phone'){{ $message }}@enderror @error('country_code'){{ $message }}@enderror</span>
                                         </div>
-                    <div class="cf-field">
+                    <div class="cf-field cf-required">
                         <label for="cfCompany" class="cf-sr-only">Company/Brand Name</label>
                         <input id="cfCompany" name="company_name" autocomplete="organization" placeholder="Company/Brand Name" maxlength="255" required value="{{ old('company_name') }}" aria-describedby="error-company_name">
                         <span class="cf-error" id="error-company_name">@error('company_name'){{ $message }}@enderror</span>
                                 </div>
                             </div>
                 <div class="cf-column cf-column-right">
-                    <div class="cf-field">
+                    <div class="cf-field cf-required">
                         <label for="cfEmail" class="cf-sr-only">Email Address</label>
                         <input type="email" id="cfEmail" name="email" autocomplete="email" placeholder="Email Address" maxlength="255" required value="{{ old('email') }}" aria-describedby="error-email">
                         <span class="cf-error" id="error-email">@error('email'){{ $message }}@enderror</span>
                                 </div>
-                    <div class="cf-field">
+                    <div class="cf-field cf-required">
                         <label for="cfIndustry" class="cf-sr-only">Industry</label>
                         <select id="cfIndustry" name="industry" required aria-describedby="error-industry">
                             <option value="" disabled @selected(!old('industry'))>Industry</option>
@@ -82,14 +83,14 @@
                         <span class="cf-error" id="error-industry">@error('industry'){{ $message }}@enderror</span>
                                 </div>
                     <div class="cf-field">
-                        <label for="cfWebsite" class="cf-sr-only">Company website or linkedIn page</label>
-                        <input id="cfWebsite" name="company_website" autocomplete="url" placeholder="Company website or linkedIn page" maxlength="2048" required value="{{ old('company_website') }}" aria-describedby="error-company_website">
+                        <label for="cfWebsite" class="cf-sr-only">Company website or LinkedIn page (optional)</label>
+                        <input id="cfWebsite" name="company_website" autocomplete="url" placeholder="Company website or LinkedIn page (optional)" data-placeholders="Company website or LinkedIn page (optional)|Website or LinkedIn (optional)|Website (optional)" maxlength="2048" value="{{ old('company_website') }}" aria-describedby="error-company_website">
                         <span class="cf-error" id="error-company_website">@error('company_website'){{ $message }}@enderror</span>
                             </div>
                                                                                                             </div>
                 <div class="cf-field cf-field-center">
-                    <label for="cfRole" class="cf-sr-only">Role in the Company</label>
-                    <input id="cfRole" name="role" autocomplete="organization-title" placeholder="Role in the Company" maxlength="255" required value="{{ old('role') }}" aria-describedby="error-role">
+                    <label for="cfRole" class="cf-sr-only">Role in the Company (optional)</label>
+                    <input id="cfRole" name="role" autocomplete="organization-title" placeholder="Role in the Company (optional)" data-placeholders="Role in the Company (optional)|Your role (optional)" maxlength="255" value="{{ old('role') }}" aria-describedby="error-role">
                     <span class="cf-error" id="error-role">@error('role'){{ $message }}@enderror</span>
                             </div>
             </fieldset>
@@ -97,7 +98,7 @@
                 <legend class="cf-sr-only">What do you need</legend>
                 <div class="cf-column">
                     <fieldset class="cf-choice-group">
-                        <legend>What do you hope to achieve or what is the need?</legend>
+                        <legend>What do you hope to achieve or what is the need?<span class="cf-req" aria-hidden="true">*</span></legend>
                         <div class="cf-choices cf-service-choices">
                             @foreach (config('contact.services') as $service)
                             <label class="cf-choice"><input type="checkbox" name="selected_services[]" value="{{ $service }}" @checked(in_array($service, $selectedServices))><span>{{ $service }}</span></label>
@@ -106,7 +107,7 @@
                         <span class="cf-error" id="error-selected_services">@error('selected_services'){{ $message }}@enderror</span>
                     </fieldset>
                     <div class="cf-market-group">
-                        <label for="cfMarket">Expansion Market(s)</label>
+                        <label for="cfMarket">Expansion Market(s) <span class="cf-optional">(optional)</span></label>
                         <div class="cf-market-input"><input id="cfMarket" placeholder="Input country choice" maxlength="100" list="cfCountries" autocomplete="off"><button type="button" id="cfAddMarket">Add</button></div>
                         <datalist id="cfCountries">@foreach ($countries as $country)<option value="{{ $country['name'] }}">@endforeach</datalist>
                         <ul class="cf-markets" id="cfMarkets" aria-label="Selected expansion markets">
@@ -117,12 +118,12 @@
                                     </div>
                 <div class="cf-column cf-needs-right">
                     <div class="cf-field">
-                        <label for="cfGoals">Briefly describe what you want to accomplish.</label>
+                        <label for="cfGoals">Briefly describe what you want to accomplish.<span class="cf-req" aria-hidden="true">*</span></label>
                         <textarea id="cfGoals" name="message" maxlength="2000" required aria-describedby="error-message">{{ old('message') }}</textarea>
                         <span class="cf-error" id="error-message">@error('message'){{ $message }}@enderror</span>
                                     </div>
                     <fieldset class="cf-referrals">
-                        <legend>How did you hear about us?</legend>
+                        <legend>How did you hear about us?<span class="cf-req" aria-hidden="true">*</span></legend>
                         <div class="cf-referral-options">
                             @foreach (config('contact.referral_sources') as $source)
                             <label><input type="radio" name="referral_source" value="{{ $source }}" @checked(old('referral_source') === $source) required><span>{{ $source }}</span></label>
@@ -138,7 +139,7 @@
                 <legend class="cf-sr-only">Readiness and Budget</legend>
                 <div class="cf-column">
                     <fieldset class="cf-choice-group">
-                        <legend>When are you looking to get started?</legend>
+                        <legend>When are you looking to get started?<span class="cf-req" aria-hidden="true">*</span></legend>
                         <div class="cf-choices">
                             @foreach (config('contact.timelines') as $timeline)
                             <label class="cf-choice"><input type="radio" name="start_timeline" value="{{ $timeline }}" @checked(old('start_timeline') === $timeline) required><span>{{ $timeline }}</span></label>
@@ -147,16 +148,16 @@
                         <span class="cf-error" id="error-start_timeline">@error('start_timeline'){{ $message }}@enderror</span>
                     </fieldset>
                     <div class="cf-field cf-budget">
-                        <label for="cfBudget">What is your budget?</label>
+                        <label for="cfBudget">What is your budget? <span class="cf-optional">(optional)</span></label>
                         <div class="cf-budget-input">
                             <span aria-hidden="true">£</span>
-                            <input type="number" id="cfBudget" name="budget_range" placeholder="Input your budget in GBP" min="0" max="2147483647" step="any" required value="{{ old('budget_range') }}" aria-describedby="error-budget_range">
+                            <input type="number" id="cfBudget" name="budget_range" placeholder="Input your budget in GBP (leave blank if not sure)" data-placeholders="Input your budget in GBP (leave blank if not sure)|Budget in GBP (blank if not sure)|Budget in GBP (optional)" min="0" max="2147483647" step="any" value="{{ old('budget_range') }}" aria-describedby="error-budget_range">
                                 </div>
                         <span class="cf-error" id="error-budget_range">@error('budget_range'){{ $message }}@enderror</span>
                             </div>
                                     </div>
                 <div class="cf-column cf-notes">
-                    <div class="cf-field"><label for="cfNotes">Anything else you feel the team should know?</label><textarea id="cfNotes" name="additional_notes" maxlength="2000">{{ old('additional_notes') }}</textarea><span class="cf-error" id="error-additional_notes">@error('additional_notes'){{ $message }}@enderror</span></div>
+                    <div class="cf-field"><label for="cfNotes">Anything else you feel the team should know? <span class="cf-optional">(optional)</span></label><textarea id="cfNotes" name="additional_notes" maxlength="2000">{{ old('additional_notes') }}</textarea><span class="cf-error" id="error-additional_notes">@error('additional_notes'){{ $message }}@enderror</span></div>
                                 </div>
             </fieldset>
             <div class="cf-actions">

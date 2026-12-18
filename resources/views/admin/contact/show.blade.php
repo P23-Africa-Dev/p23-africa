@@ -97,15 +97,15 @@
                                 </div>
                             </div>
                         @endif
-                        @if ($contact->budget_range)
+                        @if ($contact->budgetLabel())
                             <div class="col-md-6">
                                 <div class="mb-4">
                                     <label class="form-label text-muted dark:text-gray-400 mb-1">
-                                        <i class="fa fa-dollar-sign me-2"></i>Budget Range
+                                        <i class="fa fa-wallet me-2"></i>Budget
                                     </label>
                                     <div class="form-control-plaintext">
                                         <span
-                                            class="text-success fw-bold fs-5">${{ number_format($contact->budget_range) }}</span>
+                                            class="text-success fw-bold fs-5">{{ $contact->budgetLabel() }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -113,6 +113,43 @@
                     </div>
                 </div>
             </div>
+
+            @if ($contact->assessmentRoute())
+                @php $stage = $contact->assessmentStage(); @endphp
+                @php $details = is_array($contact->project_details) ? $contact->project_details : []; @endphp
+                <!-- Next Step Card: where the contact form sent this enquiry -->
+                <div class="card border-0 shadow-sm dark:bg-gray-800 dark-transition mb-4" id="enquiry-next-step">
+                    <div class="card-header bg-transparent border-0 pt-4 pb-3">
+                        <h5 class="mb-0 text-dark dark:text-gray-100">
+                            <i class="fa fa-route me-2 text-primary"></i>Next Step
+                        </h5>
+                    </div>
+                    <div class="card-body pt-0">
+                        <p class="mb-2 text-dark dark:text-gray-100">
+                            <strong>Route:</strong> {{ $contact->assessmentRouteLabel() }}
+                            <span class="badge bg-{{ $stage['tone'] }}{{ in_array($stage['tone'], ['warning', 'light']) ? ' text-dark' : '' }} ms-2">{{ $stage['label'] }}</span>
+                        </p>
+                        @if ($application = $contact->consultationApplication())
+                            <a href="{{ orgRoute('admin.consultation.show', $application->id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="fa fa-external-link-alt me-1"></i>Open consultation #{{ $application->id }}
+                            </a>
+                        @endif
+                        @if (!empty($details['preferred_slot']))
+                            <p class="mb-1 small text-muted dark:text-gray-400">
+                                Preferred consultation slot: {{ $details['preferred_slot']['session_date'] ?? '' }} {{ $details['preferred_slot']['session_time'] ?? '' }} {{ $details['preferred_slot']['timezone'] ?? '' }}
+                            </p>
+                        @endif
+                        @if (!empty($details['discovery_request']))
+                            <p class="mb-1 small text-muted dark:text-gray-400">
+                                Discovery call: {{ $details['discovery_request']['preferred_date'] ?? '' }} {{ $details['discovery_request']['preferred_time'] ?? '' }} {{ $details['discovery_request']['timezone'] ?? '' }}
+                                @if (!empty($details['discovery_request']['meet_link']))
+                                    · <a href="{{ $details['discovery_request']['meet_link'] }}" target="_blank" rel="noopener">Meet link</a>
+                                @endif
+                            </p>
+                        @endif
+                    </div>
+                </div>
+            @endif
 
             <!-- Services Requested Card -->
             <div class="card border-0 shadow-sm dark:bg-gray-800 dark-transition mb-4">

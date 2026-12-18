@@ -61,7 +61,7 @@ class ContactSubmissionsExport implements FromCollection, WithHeadings, WithMapp
             $contact->email,
             $contact->phone,
             $contact->country_code,
-            $contact->budget_range ? '$' . number_format($contact->budget_range) : '',
+            $contact->budgetLabel() ?? '',
             is_array($contact->services) ? implode(', ', $contact->services) : $contact->services,
             $contact->message,
             $contact->ip_address,

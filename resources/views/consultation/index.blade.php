@@ -405,7 +405,7 @@
                         <img src="{{ asset('img/left-conv-pattern.png') }}" class="content-pattern" alt="" />
                         <div class="info-content">
                             <div class="btn">
-                                <a href="{{ locale_route('consultation.application-forms') }}">{{ __('consultation.get_started') }}
+                                <a href="{{ locale_route('contact') }}">{{ __('consultation.get_started') }}
                                     <div>
                                         <img src="{{ asset('img/right.png') }}" alt="" />
                                     </div>

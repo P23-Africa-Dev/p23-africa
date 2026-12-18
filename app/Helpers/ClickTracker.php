@@ -7,6 +7,8 @@ use App\Events\AdminClicksEvent;
 use App\Models\Click;
 use App\Models\PageVisit;
 use Jenssegers\Agent\Agent;
+use App\Support\BotDetector;
+use App\Support\VisitorIds;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Log;
@@ -16,8 +18,14 @@ class ClickTracker
     public static function track($routeName, $pageTitle = null, $additionalData = [])
     {
         try {
-            $agent = new Agent();
             $request = Request::instance();
+
+            // Bots, scripts, monitors and HEAD requests are not visitors: don't count or store them.
+            if (BotDetector::isBot($request)) {
+                return null;
+            }
+
+            $agent = new Agent();
 
             // Get device information
             $deviceType = $agent->isMobile() ? 'mobile' : ($agent->isTablet() ? 'tablet' : 'desktop');
@@ -27,6 +35,9 @@ class ClickTracker
             $rawCountry = self::getCountryFromIP($ipAddress);
             $country = self::normalizeCountry($rawCountry);
             $city = self::getCityFromIP($ipAddress);
+
+            // Random first-party ids (no personal data) that link this visit to the session and to a later form.
+            $ids = VisitorIds::forPageView($request);
 
             // Check if this is a unique visitor
             $sessionId = Session::getId();
@@ -49,6 +60,8 @@ class ClickTracker
                 'platform_version' => $agent->version($agent->platform()),
                 'referrer' => $request->header('referer'),
                 'session_id' => $sessionId,
+                'visitor_id' => $ids['visitor'],
+                'visit_session_id' => $ids['session'],
                 'country' => $country,
                 'city' => $city,
                 'is_unique_visitor' => $isUniqueVisitor,
@@ -57,6 +70,9 @@ class ClickTracker
             ];
 
             $pageVisit = PageVisit::create($visitData);
+
+            // Lets the page report how long it was actually viewed (see layouts/master + js/page-time.js).
+            $request->attributes->set('page_visit_id', $pageVisit->id);
 
             // Update the aggregate clicks table for backward compatibility
             $clicks = Click::where('route_name', $routeName)

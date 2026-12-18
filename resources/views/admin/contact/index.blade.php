@@ -134,11 +134,59 @@
                 </div>
             </div>
 
+            @if (isset($incompleteCount))
+                <div class="alert {{ $incompleteCount > 0 ? 'alert-warning' : 'alert-light' }} d-flex justify-content-between align-items-center mb-4" id="incomplete-enquiries-link">
+                    <span><i class="fa fa-hourglass-half me-2"></i><strong>{{ $incompleteCount }}</strong> incomplete {{ $incompleteCount === 1 ? 'enquiry' : 'enquiries' }} in the last 7 days (started the form but didn't send it)</span>
+                    <a href="{{ orgRoute('admin.contact.drafts.index') }}" class="btn btn-sm btn-outline-dark">View incomplete enquiries</a>
+                </div>
+            @endif
+
+            @if (!empty($funnel))
+                <!-- Contact form funnel -->
+                <div class="card border-0 shadow-sm dark:bg-gray-800 dark-transition mb-4" id="contact-funnel">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="mb-0 text-dark dark:text-gray-100"><i class="fa fa-filter me-2"></i>Contact form funnel</h6>
+                            <small class="text-muted dark:text-gray-400">Real browser visits only (bots excluded). Counts page loads that reached each step.</small>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-sm mb-0 text-center align-middle">
+                                <thead>
+                                    <tr>
+                                        <th class="text-start dark:text-gray-100">Period</th>
+                                        <th class="dark:text-gray-100">Viewed form</th>
+                                        <th class="dark:text-gray-100">Reached step 2</th>
+                                        <th class="dark:text-gray-100">Reached step 3</th>
+                                        <th class="dark:text-gray-100">Clicked send</th>
+                                        <th class="dark:text-gray-100">Saved</th>
+                                        <th class="dark:text-gray-100">Send failed</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (['7' => 'Last 7 days', '30' => 'Last 30 days'] as $days => $label)
+                                        @php $row = $funnel[$days]; @endphp
+                                        <tr>
+                                            <td class="text-start dark:text-gray-100">{{ $label }}</td>
+                                            <td class="dark:text-gray-100">{{ $row['viewed'] }}</td>
+                                            <td class="dark:text-gray-100">{{ $row['step_2'] }}</td>
+                                            <td class="dark:text-gray-100">{{ $row['step_3'] }}</td>
+                                            <td class="dark:text-gray-100">{{ $row['submit_clicked'] }}</td>
+                                            <td class="text-success fw-bold">{{ $row['saved'] }}</td>
+                                            <td class="{{ $row['failed'] > 0 ? 'text-danger fw-bold' : 'dark:text-gray-100' }}">{{ $row['failed'] }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            @endif
+
             <!-- Search and Filters -->
             <div class="card border-0 shadow-sm dark:bg-gray-800 dark-transition mb-4">
                 <div class="card-body">
                     <form method="GET" action="{{ orgRoute('admin.contact.index') }}" class="row g-3">
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <input type="text" name="search"
                                 class="form-control dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
                                 placeholder="Search by name, email, or message..." value="{{ request('search') }}">
@@ -152,6 +200,15 @@
                             </select>
                         </div>
                         <div class="col-md-2">
+                            <select name="route" aria-label="Route"
+                                class="form-select dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100">
+                                <option value="">All Routes</option>
+                                <option value="resources" {{ request('route') === 'resources' ? 'selected' : '' }}>Resource Hub</option>
+                                <option value="consultation" {{ request('route') === 'consultation' ? 'selected' : '' }}>Paid consultation</option>
+                                <option value="discovery" {{ request('route') === 'discovery' ? 'selected' : '' }}>Discovery call</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
                             <input type="date" name="date_from"
                                 class="form-control dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
                                 value="{{ request('date_from') }}" placeholder="From Date">
@@ -161,9 +218,9 @@
                                 class="form-control dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
                                 value="{{ request('date_to') }}" placeholder="To Date">
                         </div>
-                        <div class="col-md-2">
-                            <button type="submit" class="btn btn-primary w-100">
-                                <i class="fa fa-search me-2"></i>Search
+                        <div class="col-md-1">
+                            <button type="submit" class="btn btn-primary w-100" title="Search" aria-label="Search">
+                                <i class="fa fa-search"></i><span class="d-none d-xxl-inline ms-2">Search</span>
                             </button>
                         </div>
                     </form>
@@ -207,6 +264,7 @@
                                         <th class="dark:text-gray-100">Country</th>
                                         <th class="dark:text-gray-100">Budget Range</th>
                                         <th class="dark:text-gray-100">Services</th>
+                                        <th class="dark:text-gray-100">Route / Stage</th>
                                         {{-- <th class="dark:text-gray-100">Message</th> --}}
                                         <th class="dark:text-gray-100">Submitted</th>
                                         <th class="dark:text-gray-100">Actions</th>
@@ -260,9 +318,9 @@
                                                 @endif
                                             </td>
                                             <td class="dark:text-gray-100">
-                                                @if ($contact->budget_range)
+                                                @if ($contact->budgetLabel())
                                                     <span
-                                                        class="text-success fw-medium">${{ number_format($contact->budget_range) }}</span>
+                                                        class="text-success fw-medium">{{ $contact->budgetLabel() }}</span>
                                                 @else
                                                     <span class="text-muted">-</span>
                                                 @endif
@@ -273,6 +331,9 @@
                                                         <span class="badge bg-primary me-1">{{ $service }}</span>
                                                     @endforeach
                                                 @endif
+                                            </td>
+                                            <td class="dark:text-gray-100">
+                                                @include('admin.contact.partials.route-stage', ['contact' => $contact])
                                             </td>
                                             {{-- <td class="dark:text-gray-100">
                                                 <div class="text-truncate" style="max-width: 200px;"
@@ -316,7 +377,7 @@
                                                 <div class="modal-content dark:bg-gray-800">
                                                     <div class="modal-header border-0">
                                                         <h5 class="modal-title text-dark dark:text-gray-100">
-                                                            Quick Preview - {{ $contact->name }}
+                                                            Quick preview: {{ $contact->name }}
                                                         </h5>
                                                         <button type="button" class="btn-close"
                                                             data-bs-dismiss="modal"></button>
@@ -360,12 +421,12 @@
                                                             </div>
                                                         @endif
 
-                                                        @if ($contact->budget_range)
+                                                        @if ($contact->budgetLabel())
                                                             <div class="mb-3">
                                                                 <strong class="text-dark dark:text-gray-100">Budget
                                                                     Range:</strong>
                                                                 <span
-                                                                    class="text-success fw-medium ms-2">${{ number_format($contact->budget_range) }}</span>
+                                                                    class="text-success fw-medium ms-2">{{ $contact->budgetLabel() }}</span>
                                                             </div>
                                                         @endif
 

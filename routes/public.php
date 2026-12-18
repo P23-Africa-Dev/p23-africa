@@ -215,6 +215,9 @@ return function (bool $localized): void {
     Route::get('/book-consultation/download-ics/{filename}', [\App\Http\Controllers\ConsultationController::class, 'downloadIcs'])->name($name('consultation.download-ics'));
 
     Route::post('/contact', [ContactController::class, 'submitForm'])->middleware('throttle:15,1')->name($name('contact.submit'));
+    Route::get('/contact/token', [ContactController::class, 'freshToken'])->middleware('throttle:30,1,contact-token')->name($name('contact.token'));
+    Route::post('/contact/funnel', [ContactController::class, 'funnelEvent'])->middleware('throttle:60,1,contact-funnel')->name($name('contact.funnel'));
+    Route::post('/contact/draft', [ContactController::class, 'saveDraft'])->middleware('throttle:30,1,contact-draft')->name($name('contact.draft'));
     Route::post('/contact/discovery-request', [ContactController::class, 'requestDiscovery'])->middleware('throttle:15,1')->name($name('contact.discovery-request'));
 
     // Contact assessment next steps (routed by budget).

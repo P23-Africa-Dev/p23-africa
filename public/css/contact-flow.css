@@ -115,6 +115,7 @@ body.contact-flow-page #navbar,body.contact-flow-page .p23-navbar-wrapper{displa
 .cf-form .cf-country select{padding:0}
 .cf-form .cf-phone-number input{padding-left:68px;padding-right:12px}
 .cf-phone-number>span{left:15px}
+.cf-form .cf-phone-number input::placeholder{font-size:13px;letter-spacing:0}
 .cf-country{flex-basis:80px}
 .cf-country>img,.cf-country>span{left:15px}
 .cf-form textarea{padding-top:22px}

@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsVisitorIds;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Model;
 
 class Seat extends Model
 {
+    use RecordsVisitorIds;
+
     protected $fillable = [
         'event_id',
         'name',

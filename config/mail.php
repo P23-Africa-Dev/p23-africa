@@ -115,4 +115,14 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    /*
+    | Safety switch for development and testing: when MAIL_ALWAYS_TO is set,
+    | every email is delivered only to that address (to, cc and bcc replaced).
+    | Leave it unset in production.
+    */
+    'to' => env('MAIL_ALWAYS_TO') ? [
+        'address' => env('MAIL_ALWAYS_TO'),
+        'name' => 'Developer',
+    ] : null,
+
 ];

@@ -12,7 +12,7 @@ The user's budget amount entered in **Step 3 (`budget_range`)** determines the s
 | :--- | :--- | :--- | :--- |
 | **£0 – £1,499.99** | **Route 3 (`resources`)** | Resource Hub | Contact Form (Steps 1–3) $\rightarrow$ Success Screen $\rightarrow$ Resource Hub (`/resource-hub`) |
 | **£1,500 – £2,500** | **Route 2 (`consultation`)** | Paid Consultation | Contact Form $\rightarrow$ Schedule Consultation $\rightarrow$ Key Challenges $\rightarrow$ Consultation Summary $\rightarrow$ Payment Success |
-| **> £2,500** | **Route 1 (`discovery`)** | Discovery Call | Contact Form $\rightarrow$ Schedule Discovery Call $\rightarrow$ Discovery Call Confirmed Modal |
+| **> £2,500, or left blank** | **Route 1 (`discovery`)** | Discovery Call | Contact Form $\rightarrow$ Schedule Discovery Call $\rightarrow$ Discovery Call Confirmed Modal |
 
 ---
 
@@ -59,6 +59,8 @@ All three flows start with the three-step enquiry form at `/contact`.
 ```
 
 ### Field Definitions & Validation Rules
+
+On the form, required fields are marked with a pink `*`. The phone field asks for a WhatsApp number (preferred). The client also sends a `flow_id` (per page load) used only for the step-by-step funnel (`POST /contact/funnel`).
 | Field | Step | Type | Required | Constraints / Allowed Values |
 | :--- | :---: | :--- | :---: | :--- |
 | `form_flow` | Hidden | `string` | **Yes** | Must be `"contact-v2"`. |
@@ -68,15 +70,15 @@ All three flows start with the three-step enquiry form at `/contact`.
 | `company_name` | 1 | `string` | **Yes** | Max 255 characters. |
 | `email` | 1 | `string` | **Yes** | Valid RFC email address, max 255 characters. |
 | `industry` | 1 | `string` | **Yes** | Must be one of: `"Manufacturing"`, `"Technology"`, `"Consumer Goods"`, `"Healthcare"`, `"Financial Services"`, `"Agriculture"`, `"Energy"`, `"Professional Services"`, `"Other"`. |
-| `company_website` | 1 | `string` | **Yes** | Website or LinkedIn URL, max 2048 characters. |
-| `role` | 1 | `string` | **Yes** | Max 255 characters. |
+| `company_website` | 1 | `string` | Optional | Website or LinkedIn URL, max 2048 characters. |
+| `role` | 1 | `string` | Optional | Max 255 characters. |
 | `selected_services` | 2 | `array[string]` | **Yes** | Min 1, Max 5. Options: `"Market Entry & Expansion"`, `"Distributor & Partner Development"`, `"Outbound Sales Demand Testing"`, `"Sales & Market Support"`, `"Investment & Growth Readiness"`. |
-| `expansion_markets` | 2 | `array[string]` | **Yes** | Min 1, Max 10. Selected African country names. |
+| `expansion_markets` | 2 | `array[string]` | Optional | Max 10. Selected country names. |
 | `message` | 2 | `string` | **Yes** | Max 2000 characters (goals / what you want to accomplish). |
 | `referral_source` | 2 | `string` | **Yes** | One of: `"LinkedIn"`, `"Tiktok/Instagram"`, `"Google"`, `"AI Chat"`, `"Referrals"`, `"Other"`. |
 | `referral_other` | 2 | `string` | Conditional | Required if `referral_source` is `"Other"`, max 255 characters. |
 | `start_timeline` | 3 | `string` | **Yes** | One of: `"As soon as possible"`, `"Within the next month"`, `"In 1–3 months"`, `"More than 3 months"`, `"Just exploring"`. |
-| `budget_range` | 3 | `numeric` | **Yes** | Min 0, whole or decimal number in GBP (£). |
+| `budget_range` | 3 | `numeric` | Optional | Min 0, whole or decimal number in GBP (£). Left blank = "not sure yet": stored as `null` and routed to the **discovery call**. |
 | `additional_notes` | 3 | `string` | Optional | Max 2000 characters. |
 
 ---
@@ -254,7 +256,7 @@ When `budget_range` is strictly greater than `2500`, the visitor is qualified fo
 | `session_date` | `string` | **Yes** | Format: `YYYY-MM-DD`. Today or future date within 6 months. |
 | `session_time` | `string` | **Yes** | Format: `HH:mm`. |
 | `timezone` | `string` | **Yes** | One of: `"GMT"`, `"UTC"`, `"WAT"`, `"Africa/Lagos"`. |
-| `assessment` | `string` | Optional | Base64URL encoded state token (used when stateless or cross-domain). |
+| `assessment` | `string` | Optional | Signed state token `base64url(json).base64url(hmac)` issued by the server (unsigned or edited tokens are rejected). |
 
 #### Response
 ```json
@@ -302,3 +304,20 @@ When `budget_range` is strictly greater than `2500`, the visitor is qualified fo
 +-------------------------------+  +------------------------------------------+  +--------------------------------+
 ```
 
+
+## Progress saving (incomplete enquiries)
+
+The form saves answers slide by slide to `contact_drafts` (not `contact_submissions`, so
+unfinished forms never reach counts, exports, CRM imports or the Marketing Engine bridge).
+
+- `POST /contact/draft` (`contact.draft`, own rate limit `throttle:30,1,contact-draft`, bots ignored, always 204).
+  Body: the form fields plus `draft_key` (uuid kept in `localStorage['p23ContactDraftKey']`),
+  `flow_id`, `reached_step` (2 after Next on slide 1, 3 after Next on slide 2),
+  `send_attempted=1` when Send is clicked (all three slides saved), `send_failed=1` if Send failed.
+- Only slides the visitor moved past are stored; `reached_step` never goes down.
+- `POST /contact` accepts `draft_key`; a successful save marks the draft `submitted` and links
+  `contact_submission_id`. Drafts with the same email are also closed. A late draft save never reopens it.
+- Incomplete drafts are pruned after 90 days (`model:prune`, daily 03:30 London).
+- Admin: `/admin/contact/incomplete` (list, filters, detail, mark as followed up, delete for admins).
+- `contact:daily-digest` (09:00 London) emails only the previous day's incomplete drafts.
+- Dev safety switch: `MAIL_ALWAYS_TO` sends every email to one address (leave unset in production).

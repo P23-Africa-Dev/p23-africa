@@ -31,6 +31,7 @@ class ClearAnalyticsCacheCommand extends Command
         // Clear all analytics cache keys
         $cacheKeys = [
             'analytics_filter_options',
+            'analytics_filter_options_humans',
         ];
 
         foreach ($cacheKeys as $key) {
