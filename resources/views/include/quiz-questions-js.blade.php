@@ -434,7 +434,7 @@
                 });
                 const pct = Math.round((total / max) * 100);
                 const tier = getTierForPercentage(pct);
-                lines.splice(3, 0, 'Overall Score: ' + total + '/' + max + ' (' + pct + '%) - ' + tier.name, '');
+                lines.splice(3, 0, 'Overall Score: ' + total + '/' + max + ' (' + pct + '%) — ' + tier.name, '');
 
                 const text = lines.join('\n');
                 if (navigator.clipboard && navigator.clipboard.writeText) {

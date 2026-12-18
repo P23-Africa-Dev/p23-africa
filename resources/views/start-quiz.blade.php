@@ -108,7 +108,7 @@
                                 <label class="cat5-na-label">
                                     <input type="checkbox" id="cat5NaCheckbox" />
                                     <span>
-                                        <strong>Not applicable: we plan to enter directly without distributors or local partners</strong>
+                                        <strong>Not applicable — we plan to enter directly without distributors or local partners</strong>
                                         <small>If checked, Category 5 is excluded from your total score (adjusted to out of 36 points) and marked N/A in your results report.</small>
                                     </span>
                                 </label>
