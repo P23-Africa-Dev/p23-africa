@@ -1,99 +1,54 @@
 <!DOCTYPE html>
 <html>
-    <head>
-        <title>Quiz Result</title>
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
-    </head>
+<head>
+    <meta charset="UTF-8">
+    <title>Your African Market Entry Readiness Result</title>
+</head>
+<body style="font-family: Arial, sans-serif; color: #0f172a; line-height: 1.6; max-width: 640px; margin: 0 auto; padding: 20px;">
+    <h2 style="color: #0a3d43;">Your African Market Entry Readiness Scorecard</h2>
+    <p>Hello {{ $data['full_name'] ?? $data['name'] ?? 'there' }},</p>
+    <p>Thank you for completing P23 Africa’s African Market Entry Readiness Assessment for <strong>{{ $data['company_name'] ?? 'your business' }}</strong>.</p>
 
-    <body>
-        <h2>Your Quiz Result</h2>
-        <p>Your result is: <strong>{{ $label }}</strong></p>
-
-        @if ($label == 'FRAGILE FUNNEL')
-            <p>Your Revenue Stream Is Vulnerable—Small Cracks Today Could Become Big Breaks Tomorrow.</p>
-            <br>
-            <h4 class="mb-2">Common Risks At This Stage:</h4>
-            <ul>
-                <li>Leads Going Cold Due To Lack Of Follow-Up</li>
-                <li>Team Confusion Around Goals And Responsibilities</li>
-                <li>
-                    Missed Sales Opportunities And Poor Customer Experience
-                </li>
-                <li>Marketing Spend With Little To No Return</li>
-                <li>No Way To Measure Or Replicate Success</li>
-            </ul>
-            <br>
-            <h4 class="mb-2">What You Need:</h4>
-            <p>
-                Foundational Systems And Tools. You Don't Need A CRM To Get
-                Started—You Need A Basic, Consistent Sales Process, Clearer
-                Accountability, And A Simple Way To Track Performance.
-            </p>
-            <br>
-            <h4 class="mb-2">Next Step:</h4>
-            <p>
-                Book Your Free Business Audit. We'll Walk You Through The Top
-                3 Things To Fix Fast.
-            </p>
-            <br><br>
-            <p>Thanks for completing the quiz!</p><br>
-            <a href="{{ route('fragile-funnel') }}" class="btn btn-primary">Full Result</a>
-        @elseif($label == 'HIDDEN POWERHOUSE')
-            <p>Your revenue stream is vulnerable—small cracks today could become big breaks tomorrow.</p>
-            <br>
-            <h4 class="mb-2">Signs Of Readiness To Scale:</h4>
-            <ul>
-                <li>Consistent follow-ups and team clarity</li>
-                <li>Tools and systems are in place and used well</li>
-                <li>
-                    Clear understanding of customer journey
-                </li>
-                <li>Regular performance reviews and insights</li>
-                <li>You’re proactive, not reactive</li>
-            </ul>
-            <br>
-            <h4 class="mb-2">What You Need:</h4>
-            <p>
-                A tailored growth plan. Now’s the time to identify advanced strategies: tightening
-                conversion points, exploring new channels, or creating scalable systems.
-            </p>
-            <br>
-            <h4 class="mb-2">Next Step:</h4>
-            <p>
-                We can help you refine your growth plan and plug small gaps for big results. Let’s talk.
-            </p>
-            <br><br>
-            <p>Thanks for completing the quiz!</p><br>
-            <a href="{{ route('hidden-powerhouse') }}" class="btn btn-primary">Full Result</a>
-        @else
-            <p>You’re on the path—but a little clarity could make your next step a leap.</p>
-            <br>
-            <h4 class="mb-2">What this often looks like:</h4>
-            <ul>
-                <li>Follow-ups happening—but not timely</li>
-                <li>Team using tools inconsistently or inefficiently</li>
-                <li>
-                    Some growth—but mostly from effort, not strategy
-                </li>
-                <li>Unclear visibility into sales or marketing performance</li>
-                <li>Customers falling out of the funnel without you knowing why</li>
-            </ul>
-            <br>
-            <h4 class="mb-2">What You Need:</h4>
-            <p>
-                A proper growth strategy with practical, affordable systems. A few well-placed tools, a
-                clear action plan, and team alignment can unlock serious gains.
-            </p>
-            <br>
-            <h4 class="mb-2">Next Step:</h4>
-            <p>
-                Let’s review your business together. Our audit can show you what’s working, what’s
-                not—and how to scale without burning out.
-            </p>
-            <br><br>
-            <p>Thanks for completing the quiz!</p><br>
-            <a href="{{ route('cloudy-climber') }}" class="btn btn-primary">Full Result</a>
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin: 18px 0;">
+        <p style="margin: 0 0 6px;"><strong>Readiness Score:</strong> {{ $data['total_score'] ?? 0 }} / {{ $data['max_score'] ?? 42 }} ({{ $data['percentage'] ?? 0 }}%)</p>
+        <p style="margin: 0 0 6px;"><strong>Readiness Tier:</strong> {{ $data['tier_name'] ?? $data['label'] ?? '' }}</p>
+        @if (!empty($data['biggest_risk_category']))
+            <p style="margin: 0;"><strong>Single Biggest Immediate Risk:</strong> {{ $data['biggest_risk_category'] }}</p>
         @endif
-    </body>
+    </div>
 
+    @if (!empty($data['tier']['summary']))
+        <p>{{ $data['tier']['summary'] }}</p>
+    @endif
+
+    @if (!empty($data['tier']['focus']))
+        <h4 style="color: #0a3d43; margin-bottom: 6px;">Priority Focus</h4>
+        <p style="margin-top: 0;">{{ $data['tier']['focus'] }}</p>
+    @endif
+
+    @if (!empty($data['category_scores']))
+        <h4 style="color: #0a3d43; margin-bottom: 8px;">Readiness Breakdown by Category</h4>
+        <ul>
+            @foreach ($data['category_scores'] as $cat)
+                <li style="margin-bottom: 8px;">
+                    <strong>{{ $cat['id'] }}. {{ $cat['title'] }}:</strong>
+                    {{ $cat['score'] === null ? 'N/A' : $cat['score'] . ' / 6' }}
+                    @if (!empty($cat['nextStep']))
+                        <br><span style="color: #475569;">Next step: {{ $cat['nextStep'] }}</span>
+                    @endif
+                </li>
+            @endforeach
+        </ul>
+    @endif
+
+    <p style="margin-top: 24px;">
+        <a href="{{ route('contact') }}" style="display: inline-block; background: #591044; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: bold;">
+            {{ $data['tier']['cta'] ?? 'Book a Consultation with P23 Africa' }}
+        </a>
+    </p>
+
+    <p style="margin-top: 24px; font-size: 13px; color: #64748b;">
+        P23 Africa — Helping Global Businesses Enter &amp; Grow Across Africa
+    </p>
+</body>
 </html>

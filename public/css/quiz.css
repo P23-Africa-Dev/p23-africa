@@ -1286,3 +1286,1069 @@ body {
         display: block;
     }
 }
+
+
+/* =====================================================
+   AFRICAN MARKET ENTRY READINESS ASSESSMENT (P23 DESIGN PATTERN)
+   ===================================================== */
+.assessment-section {
+    position: relative;
+    min-height: calc(100vh - 220px);
+    padding: 56px 16px 72px;
+    overflow-x: clip;
+}
+
+.assessment-card {
+    position: relative;
+    z-index: 2;
+    max-width: 960px;
+    margin: 24px auto 0;
+    overflow: visible !important;
+}
+
+.assessment-card .main-quiz-header {
+    background-image: none;
+    max-height: none;
+    padding: 0;
+    top: 0;
+    border-radius: 30px 30px 0 0 !important;
+}
+
+.assessment-card .quiz-header {
+    padding: 54px 36px 28px;
+    border-radius: 30px 30px 0 0;
+    box-shadow: 0 12px 30px rgba(10, 61, 67, 0.14);
+}
+
+.assessment-card .question-text {
+    margin-top: 10px;
+    padding: 0;
+    border-top: none;
+    font-size: clamp(20px, 2.4vw, 27px);
+    letter-spacing: 0.6px;
+}
+
+.assessment-step-kicker {
+    display: inline-block;
+    margin-top: 34px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: rgba(252, 221, 10, 0.16);
+    border: 1px solid rgba(252, 221, 10, 0.4);
+    color: #fcdd0a;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+}
+
+.assessment-header-sub {
+    margin: 8px auto 0;
+    max-width: 620px;
+    color: rgba(255, 255, 255, 0.84);
+    font-family: "GT Walsheim Con", sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+    text-align: center;
+}
+
+.assessment-card .main-quiz-body {
+    margin: 0 !important;
+    padding: 36px 40px 42px;
+    background: linear-gradient(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.92)),
+        url("../images/quiz-bg.jpg");
+    background-size: 900px;
+    border-radius: 0 0 30px 30px;
+    box-shadow: 0 18px 42px rgba(10, 61, 67, 0.14);
+    text-align: left;
+}
+
+.assessment-body-container {
+    max-width: 820px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+}
+
+.assessment-panel[hidden],
+.scorecard-wrapper[hidden],
+.assessment-card[hidden],
+.assessment-error[hidden],
+.cat5-na-box[hidden],
+.quiz-toast[hidden] {
+    display: none !important;
+}
+
+/* Intake Form */
+.assessment-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 22px;
+}
+
+.assessment-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.assessment-field--full {
+    grid-column: 1 / -1;
+}
+
+.assessment-field label {
+    font-family: "GT Walsheim Con", sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0a3d43;
+    letter-spacing: 0.3px;
+}
+
+.assessment-field label .req {
+    color: #b91c1c;
+}
+
+.assessment-field label .opt {
+    font-weight: 400;
+    color: #64748b;
+}
+
+.assessment-field input,
+.assessment-field textarea {
+    width: 100%;
+    padding: 12px 18px;
+    border-radius: 16px;
+    border: 1.5px solid #d7e2e0;
+    background: #ffffff;
+    color: #0a3d43;
+    font-family: "GT Walsheim Con", sans-serif;
+    font-size: 16px;
+    box-shadow: 0 4px 12px rgba(10, 61, 67, 0.05);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.assessment-field input:focus,
+.assessment-field textarea:focus {
+    outline: none;
+    border-color: #0a3d43;
+    box-shadow: 0 0 0 3px rgba(30, 146, 123, 0.18);
+}
+
+.markets-pill-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.market-pill {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #0d4036;
+    font-family: "GT Walsheim Con", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.market-pill:hover {
+    border-color: #0a3d43;
+    background: #f0f9f7;
+}
+
+.market-pill.is-selected {
+    background: #0a3d43;
+    border-color: #0a3d43;
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(10, 61, 67, 0.2);
+}
+
+/* Category 5 N/A Toggle */
+.cat5-na-box {
+    margin-bottom: 24px;
+    padding: 16px 20px;
+    border-radius: 18px;
+    border: 2px solid #fcdd0a;
+    background: #fffdf0;
+}
+
+.cat5-na-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    margin: 0;
+}
+
+.cat5-na-label input[type="checkbox"] {
+    margin-top: 3px;
+    width: 19px;
+    height: 19px;
+    accent-color: #0a3d43;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.cat5-na-label strong {
+    display: block;
+    color: #0a3d43;
+    font-size: 15px;
+    line-height: 1.35;
+}
+
+.cat5-na-label small {
+    display: block;
+    margin-top: 3px;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+/* Category Questions (2 per step) */
+.category-questions-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.assessment-q-block {
+    transition: opacity 0.2s ease;
+}
+
+.assessment-q-block.is-disabled {
+    opacity: 0.4;
+    pointer-events: none;
+    user-select: none;
+}
+
+.assessment-q-title {
+    margin: 0 0 14px;
+    font-family: "GT Walsheim Bold", "GT Walsheim Pro", sans-serif;
+    font-size: 18px;
+    line-height: 1.4;
+    color: #0a3d43;
+}
+
+.assessment-options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.main-quiz-section .main-quiz-body .assessment-option-card {
+    width: 100%;
+    border: 2px solid transparent;
+    border-radius: 20px;
+    padding: 15px 18px;
+    align-items: flex-start;
+    gap: 12px;
+    background-color: #ffffff;
+    box-shadow: 0 6px 14px rgba(10, 61, 67, 0.1);
+}
+
+.assessment-score-badge {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
+    background: #eef7f5;
+    color: #0a3d43 !important;
+    font-size: 17px !important;
+    margin-right: 0 !important;
+}
+
+.assessment-option-card:hover .assessment-score-badge,
+.assessment-option-card.selected .assessment-score-badge {
+    background: #1ed2aa;
+    color: #0a3d43 !important;
+}
+
+.assessment-option-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    text-align: left;
+}
+
+.assessment-option-label {
+    font-family: "GT Walsheim Bold", "GT Walsheim Pro", sans-serif;
+    font-size: 15px;
+    line-height: 1.25;
+}
+
+.assessment-option-desc {
+    font-family: "GT Walsheim Con", sans-serif;
+    font-size: 13.5px;
+    line-height: 1.35;
+    opacity: 0.78;
+}
+
+/* Validation Error & Footer Nav */
+.assessment-error {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 20px 0 0;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.assessment-footer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 32px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(10, 61, 67, 0.1);
+}
+
+.assessment-footer-bar--intake {
+    flex-wrap: wrap;
+}
+
+.assessment-hint-note {
+    margin: 0;
+    font-size: 13.5px;
+    color: #475569;
+}
+
+.assessment-back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    padding: 0 24px;
+    border-radius: 20px;
+    border: 1.5px solid #0a3d43;
+    background: #ffffff;
+    color: #0a3d43;
+    font-family: "GT Walsheim Con", sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.assessment-back-btn:hover {
+    background: #0a3d43;
+    color: #ffffff;
+}
+
+.main-quiz-section .main-quiz-body .assessment-primary-btn {
+    height: 48px;
+    padding: 0 32px;
+    font-size: 17px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* =====================================================
+   STEP 8: DYNAMIC SCORECARD DASHBOARD
+   ===================================================== */
+.scorecard-wrapper {
+    position: relative;
+    z-index: 2;
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.scorecard-card {
+    background: #ffffff;
+    border-radius: 24px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 14px 36px rgba(10, 61, 67, 0.1);
+    overflow: hidden;
+}
+
+.scorecard-banner {
+    background: #0a3d43;
+    color: #ffffff;
+    padding: 26px 34px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.scorecard-kicker {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: #fcdd0a;
+    margin-bottom: 4px;
+}
+
+.scorecard-title {
+    margin: 0;
+    font-family: "GT Walsheim ProCB", "GT Walsheim Bold", sans-serif;
+    font-size: clamp(22px, 2.6vw, 28px);
+}
+
+.scorecard-meta {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.scorecard-date-col {
+    text-align: right;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.scorecard-confidential {
+    font-weight: 600;
+    color: #ffffff;
+    margin-top: 2px;
+}
+
+.scorecard-summary-grid {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 32px;
+    padding: 32px 34px;
+    align-items: center;
+}
+
+.scorecard-gauge-col {
+    display: flex;
+    justify-content: center;
+}
+
+.scorecard-gauge {
+    position: relative;
+    width: 190px;
+    height: 190px;
+}
+
+.scorecard-gauge svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.gauge-circle {
+    transition: stroke-dashoffset 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scorecard-gauge-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.scorecard-pct {
+    font-family: "GT Walsheim ProCB", sans-serif;
+    font-size: 44px;
+    line-height: 1;
+    color: #0a3d43;
+}
+
+.scorecard-raw {
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+    margin-top: 4px;
+}
+
+.scorecard-tier-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.scorecard-tier-badge {
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+}
+
+.scorecard-tier-badge--tier1 { background: #fee2e2; color: #991b1b; }
+.scorecard-tier-badge--tier2 { background: #fef3c7; color: #92400e; }
+.scorecard-tier-badge--tier3 { background: #dbeafe; color: #1e40af; }
+.scorecard-tier-badge--tier4 { background: #d1fae5; color: #065f46; }
+
+.scorecard-tier-range {
+    font-size: 13px;
+    color: #64748b;
+    font-weight: 600;
+}
+
+.scorecard-tier-title {
+    margin: 0 0 10px;
+    font-family: "GT Walsheim Bold", sans-serif;
+    font-size: 26px;
+    color: #0a3d43;
+}
+
+.scorecard-tier-summary {
+    margin: 0 0 14px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: #334155;
+}
+
+.scorecard-focus-box {
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: #f4f9f8;
+    border: 1px solid #d5e7e4;
+    margin-bottom: 18px;
+}
+
+.scorecard-focus-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: #0a3d43;
+    margin-bottom: 4px;
+}
+
+.scorecard-focus-text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #1e293b;
+}
+
+.scorecard-cta-btn {
+    background-color: #591044 !important;
+    color: #ffffff !important;
+    border-radius: 20px !important;
+    padding: 12px 28px !important;
+    height: auto !important;
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.scorecard-cta-btn:hover {
+    background-color: #7c1860 !important;
+    color: #ffffff !important;
+}
+
+/* Biggest Risk Banner */
+.scorecard-risk-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px 24px;
+    border-radius: 20px;
+    background: #fef2f2;
+    border: 1.5px solid #fecaca;
+}
+
+.scorecard-risk-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #fee2e2;
+    color: #dc2626;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.scorecard-risk-kicker {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: #991b1b;
+}
+
+.scorecard-risk-cat {
+    font-size: 18px;
+    font-weight: 700;
+    color: #450a0a;
+    margin-top: 2px;
+}
+
+.scorecard-risk-headline {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: #7f1d1d;
+}
+
+/* Bar Chart */
+.scorecard-section-pad {
+    padding: 28px 34px;
+}
+
+.scorecard-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.scorecard-section-title {
+    margin: 0;
+    font-family: "GT Walsheim Bold", sans-serif;
+    font-size: 20px;
+    color: #0a3d43;
+}
+
+.scorecard-section-sub {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.scorecard-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 12.5px;
+    color: #475569;
+    font-weight: 600;
+}
+
+.scorecard-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.scorecard-legend .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.dot--red { background: #dc2626; }
+.dot--amber { background: #d97706; }
+.dot--green { background: #059669; }
+.dot--na { background: #94a3b8; }
+
+.scorecard-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.scorecard-bar-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: #1e293b;
+    margin-bottom: 6px;
+}
+
+.scorecard-bar-track {
+    width: 100%;
+    height: 12px;
+    border-radius: 999px;
+    background: #eef2f6;
+    overflow: hidden;
+}
+
+.scorecard-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scorecard-bar-fill--red { background: #dc2626; }
+.scorecard-bar-fill--amber { background: #d97706; }
+.scorecard-bar-fill--green { background: #059669; }
+.scorecard-bar-fill--na { background: #cbd5e1; }
+
+/* Feedback Cards */
+.scorecard-feedback-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.scorecard-fb-card {
+    background: #ffffff;
+    border-radius: 18px;
+    border: 1.5px solid #e2e8f0;
+    padding: 22px 26px;
+    box-shadow: 0 6px 18px rgba(10, 61, 67, 0.06);
+}
+
+.scorecard-fb-card--red { border-color: #fecaca; background: linear-gradient(180deg, #fffafa 0%, #ffffff 48%); }
+.scorecard-fb-card--amber { border-color: #fde68a; background: linear-gradient(180deg, #fffdf5 0%, #ffffff 48%); }
+.scorecard-fb-card--green { border-color: #a7f3d0; background: linear-gradient(180deg, #f6fefb 0%, #ffffff 48%); }
+.scorecard-fb-card--na { border-color: #cbd5e1; }
+
+.scorecard-fb-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.scorecard-fb-head h4 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #0a3d43;
+}
+
+.scorecard-fb-badge {
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.scorecard-fb-badge--red { background: #fef2f2; color: #b91c1c; }
+.scorecard-fb-badge--amber { background: #fffbeb; color: #92400e; }
+.scorecard-fb-badge--green { background: #ecfdf5; color: #065f46; }
+.scorecard-fb-badge--na { background: #f1f5f9; color: #475569; }
+
+.scorecard-fb-headline {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 6px;
+}
+
+.scorecard-fb-text {
+    margin: 0 0 14px;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: #475569;
+}
+
+.scorecard-fb-next {
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+.scorecard-fb-next span {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #0a3d43;
+    margin-bottom: 4px;
+}
+
+.scorecard-fb-next p {
+    margin: 0;
+    font-size: 14px;
+    color: #334155;
+}
+
+/* Scorecard Actions Bar */
+.scorecard-actions-bar {
+    padding: 20px 26px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.scorecard-actions-left {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.scorecard-util-dark {
+    background: #0a3d43;
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.scorecard-util-dark:hover {
+    background: #0d5058;
+    color: #ffffff;
+}
+
+.scorecard-util-outline {
+    background: #ffffff;
+    color: #0a3d43;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.scorecard-util-outline:hover {
+    border-color: #0a3d43;
+    color: #0a3d43;
+}
+
+.scorecard-util-ghost {
+    background: transparent;
+    color: #475569;
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.scorecard-util-ghost:hover {
+    background: #f1f5f9;
+    color: #0a3d43;
+}
+
+/* Toast */
+.quiz-toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 1080;
+    background: #0a3d43;
+    color: #ffffff;
+    padding: 12px 18px;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.quiz-toast__dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #fcdd0a;
+}
+
+/* =====================================================
+   QUIZ FOOTER (MATCHES P23 DARK GREEN FOOTER SCREENSHOT)
+   ===================================================== */
+.quiz-footer {
+    background: #033d31;
+    color: #ffffff;
+    padding: 48px 24px 28px;
+    margin-top: 40px;
+    position: relative;
+    z-index: 3;
+}
+
+.quiz-footer__inner {
+    max-width: 1180px;
+    margin: 0 auto;
+}
+
+.quiz-footer__grid {
+    display: grid;
+    grid-template-columns: 1.3fr 0.8fr 0.9fr 1.3fr;
+    gap: 32px;
+    align-items: start;
+}
+
+.quiz-footer__logo {
+    height: 36px;
+    width: auto;
+    display: block;
+    margin-bottom: 16px;
+}
+
+.quiz-footer__reg {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.85);
+    max-width: 240px;
+}
+
+.quiz-footer__links {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.quiz-footer__links a {
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 15px;
+    transition: opacity 0.2s ease;
+}
+
+.quiz-footer__links a:hover {
+    opacity: 0.78;
+}
+
+.quiz-footer__heading {
+    margin: 0 0 14px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.quiz-footer__socials {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.quiz-footer__socials a {
+    color: #c8ef48;
+    font-size: 18px;
+    text-decoration: none;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.quiz-footer__socials a:hover {
+    transform: translateY(-2px);
+    opacity: 0.85;
+}
+
+.quiz-footer__subscribe-form {
+    display: flex;
+    max-width: 340px;
+    border: 1.5px solid #c8ef48;
+    border-radius: 8px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.quiz-footer__subscribe-form input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: #ffffff;
+    padding: 12px 14px;
+    font-size: 14px;
+}
+
+.quiz-footer__subscribe-form input::placeholder {
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.quiz-footer__subscribe-form input:focus {
+    outline: none;
+}
+
+.quiz-footer__subscribe-form button {
+    border: 0;
+    background: #c8ef48;
+    color: #033d31;
+    padding: 0 18px;
+    font-size: 18px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.quiz-footer__subscribe-form button:hover {
+    background: #d7f769;
+}
+
+.quiz-footer__bottom {
+    margin-top: 34px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    text-align: center;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.quiz-footer__bottom a {
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.quiz-footer__bottom a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+    .scorecard-summary-grid {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+    .scorecard-tier-meta {
+        justify-content: center;
+    }
+    .quiz-footer__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .assessment-card .quiz-header {
+        padding: 50px 20px 24px;
+    }
+    .assessment-card .main-quiz-body {
+        padding: 26px 18px 30px;
+    }
+    .assessment-form-grid,
+    .assessment-options-grid {
+        grid-template-columns: 1fr;
+    }
+    .assessment-footer-bar {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+    .assessment-footer-bar .btn {
+        width: 100%;
+    }
+    .scorecard-banner,
+    .scorecard-summary-grid,
+    .scorecard-section-pad {
+        padding: 22px 18px;
+    }
+    .scorecard-date-col {
+        text-align: left;
+    }
+    .quiz-footer__grid {
+        grid-template-columns: 1fr;
+        gap: 26px;
+    }
+}
+
+@media print {
+    .no-print,
+    .quiz-footer,
+    .desktop-quiz-bg-overlay,
+    .locale-switcher {
+        display: none !important;
+    }
+    .assessment-section {
+        padding: 0 !important;
+    }
+    .scorecard-card,
+    .scorecard-fb-card {
+        box-shadow: none !important;
+    }
+    .print-break-inside {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+}
