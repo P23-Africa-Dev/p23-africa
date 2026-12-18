@@ -2309,17 +2309,24 @@
     }
 
     /* ==========================================
-       HOMEPAGE INTRO VIDEO SHOWCASE (FACADE + HARDENED EMBED)
+       HOMEPAGE INTRO VIDEO & ASSESSMENT CTA (2-COLUMN)
        ========================================== */
     .home-video-section {
         background: #ffffff;
-        padding: clamp(44px, 5.5vw, 76px) 20px;
+        padding: clamp(52px, 6vw, 88px) 24px;
         touch-action: pan-y;
     }
 
     .home-video-container {
-        max-width: 1040px;
+        max-width: 1200px;
         margin: 0 auto;
+    }
+
+    .home-video-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: clamp(32px, 4.5vw, 60px);
+        align-items: center;
     }
 
     .home-video-frame {
@@ -2344,138 +2351,93 @@
         background: #072620;
     }
 
-    .home-video-sound-btn {
-        position: absolute;
-        right: 16px;
-        bottom: 16px;
-        z-index: 3;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 8px 14px;
-        border-radius: 999px;
-        border: 1px solid rgba(255, 255, 255, 0.28);
-        background: rgba(2, 24, 20, 0.72);
-        color: #ffffff;
-        font-family: 'GT Walsheim Con', var(--font-sans), sans-serif;
-        font-size: 13px;
-        font-weight: 500;
-        letter-spacing: 0.3px;
-        cursor: pointer;
-        backdrop-filter: blur(6px);
-        transition: background-color 0.2s ease, transform 0.2s ease;
+    .home-video-copy {
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
     }
 
-    .home-video-sound-btn:hover,
-    .home-video-sound-btn:focus-visible {
-        background: rgba(0, 60, 50, 0.92);
-        transform: translateY(-1px);
+    .home-video-heading {
+        margin: 0 0 18px;
+        font-family: 'GT Walsheim Bold', 'Montserrat', sans-serif;
+        font-size: clamp(28px, 3vw, 42px);
+        font-weight: 800;
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+        color: #0b1614;
+    }
+
+    .home-video-subhead {
+        margin: 0 0 14px;
+        font-family: 'GT Walsheim Pro', 'Montserrat', sans-serif;
+        font-size: clamp(18px, 1.55vw, 22px);
+        font-weight: 700;
+        line-height: 1.35;
+        color: #111827;
+    }
+
+    .home-video-desc {
+        margin: 0 0 28px;
+        font-family: 'GT Walsheim Con', 'Montserrat', sans-serif;
+        font-size: clamp(16px, 1.3vw, 19px);
+        font-weight: 400;
+        line-height: 1.55;
+        color: #374151;
+    }
+
+    .home-video-cta-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 15px 28px;
+        border-radius: 12px;
+        background-color: #0D4036;
+        color: #ffffff !important;
+        border: 1px solid #0D4036;
+        font-family: 'GT Walsheim Con', var(--font-sans), sans-serif;
+        font-size: 16.5px;
+        font-weight: 600;
+        line-height: 1.2;
+        text-decoration: none;
+        box-shadow: 0 10px 24px rgba(13, 64, 54, 0.18);
+        transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .home-video-cta-btn:hover,
+    .home-video-cta-btn:focus-visible {
+        background-color: #003c32;
+        color: #ffffff !important;
+        transform: translateY(-2px);
+        box-shadow: 0 14px 30px rgba(0, 60, 50, 0.24);
         outline: none;
     }
 
-    .home-video-scrim {
-        position: absolute;
-        inset: 0;
-        background: radial-gradient(circle at center, rgba(0, 60, 50, 0.25) 0%, rgba(2, 24, 20, 0.58) 100%);
-        pointer-events: none;
+    .home-video-cta-btn .home-video-cta-arrow {
+        transition: transform 0.25s ease;
     }
 
-    .home-video-play-wrap {
-        position: relative;
-        z-index: 2;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 14px;
+    .home-video-cta-btn:hover .home-video-cta-arrow {
+        transform: translateX(4px);
     }
 
-    .home-video-play-btn {
-        width: 82px;
-        height: 82px;
-        border-radius: 50%;
-        background: rgba(0, 60, 50, 0.9);
-        /* border: 2px solid rgba(255, 255, 255, 0.9); */
-        /* box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32), 0 0 0 10px rgba(255, 255, 255, 0.14); */
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        color: #ffffff;
-        transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .home-video-play-btn svg {
-        margin-left: 4px;
-    }
-
-    .home-video-facade:hover .home-video-play-btn,
-    .home-video-facade:focus-visible .home-video-play-btn {
-        transform: scale(1.08);
-        background: #0d4036;
-        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.4), 0 0 0 14px rgba(82, 204, 180, 0.24);
-    }
-
-    .home-video-facade:focus-visible {
-        outline: 3px solid #52ccb4;
-        outline-offset: -3px;
-    }
-
-    .home-video-play-label {
-        display: inline-block;
-        padding: 6px 16px;
-        border-radius: 999px;
-        background: rgba(2, 24, 20, 0.72);
-        color: #ffffff;
-        font-family: 'GT Walsheim Con', sans-serif;
-        font-size: 14px;
-        font-weight: 500;
-        letter-spacing: 0.4px;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    .home-video-cta-wrap {
-        margin-top: 22px;
-        text-align: center;
-    }
-
-    .home-video-cta-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-family: 'GT Walsheim Con', var(--font-sans), sans-serif;
-        font-size: clamp(16px, 1.4vw, 19px);
-        font-weight: 600;
-        color: #003c32;
-        text-decoration: underline;
-        text-underline-offset: 4px;
-        text-decoration-thickness: 1.5px;
-        letter-spacing: 0.2px;
-        transition: color 0.2s ease, opacity 0.2s ease;
-    }
-
-    .home-video-cta-link:hover,
-    .home-video-cta-link:focus-visible {
-        color: #0d6e5c;
-        opacity: 0.9;
+    @media (max-width: 900px) {
+        .home-video-grid {
+            grid-template-columns: 1fr;
+            gap: 28px;
+        }
     }
 
     @media (max-width: 700px) {
         .home-video-section {
-            padding: 36px 15px;
+            padding: 36px 16px 48px;
         }
         .home-video-frame {
             border-radius: 16px;
         }
-        .home-video-play-btn {
-            width: 64px;
-            height: 64px;
-        }
-        .home-video-play-btn svg {
-            width: 24px;
-            height: 24px;
-        }
-        .home-video-play-label {
-            font-size: 13px;
-            padding: 5px 14px;
+        .home-video-cta-btn {
+            width: 100%;
+            justify-content: center;
         }
     }
 </style>
@@ -2603,30 +2565,41 @@
     </section>
 
     {{-- ==========================================
-         INTRO VIDEO SHOWCASE (AUTOPLAY + LOOP NATIVE MP4)
+         INTRO VIDEO & ASSESSMENT CTA (2-COLUMN)
          ========================================== --}}
-    <section class="home-video-section" id="intro-video" aria-label="P23 Africa Overview Video" data-no-reveal>
+    <section class="home-video-section" id="intro-video" aria-labelledby="homeVideoHeading" data-no-reveal>
         <div class="home-video-container">
-            <div class="home-video-frame" id="homeVideoFrame">
-                <video
-                    id="homeVideoPlayer"
-                    class="home-video-player"
-                    autoplay
-                    loop
-                    playsinline
-                    preload="auto"
-                    disablePictureInPicture
-                    oncontextmenu="return false;">
-                    <source src="{{ asset('videos/p23-overview.mp4') }}" type="video/mp4">
-                </video>
-                <button type="button" class="home-video-sound-btn" id="homeVideoSoundBtn" aria-label="Unmute video" aria-pressed="false">
-                    <span id="homeVideoSoundLabel">Unmute</span>
-                </button>
-            </div>
-            <div class="home-video-cta-wrap">
-                <a href="{{ locale_route('quiz') }}" class="home-video-cta-link">
-                    To know where you stand before entering Africa Market, click here!
-                </a>
+            <div class="home-video-grid">
+                <div class="home-video-frame" id="homeVideoFrame">
+                    <video
+                        id="homeVideoPlayer"
+                        class="home-video-player"
+                        autoplay
+                        loop
+                        muted
+                        playsinline
+                        preload="auto"
+                        disablePictureInPicture
+                        oncontextmenu="return false;">
+                        <source src="{{ asset('videos/p23-overview.mp4') }}" type="video/mp4">
+                    </video>
+                </div>
+
+                <div class="home-video-copy">
+                    <h2 id="homeVideoHeading" class="home-video-heading">
+                        Before You Enter Africa,<br>Know Where You Stand.
+                    </h2>
+                    <p class="home-video-subhead">
+                        Take the Africa Market Entry Readiness Assessment.
+                    </p>
+                    <p class="home-video-desc">
+                        Discover the opportunities, commercial gaps and risks that could affect your African expansion plans.
+                    </p>
+                    <a href="{{ locale_route('quiz') }}" class="home-video-cta-btn">
+                        <span>Start the Assessment</span>
+                        <span class="home-video-cta-arrow" aria-hidden="true">→</span>
+                    </a>
+                </div>
             </div>
         </div>
     </section>
@@ -3488,15 +3461,6 @@
                     videoObserver.observe(videoPlayer);
                 }
 
-                if (soundBtn && soundLabel) {
-                    soundBtn.addEventListener('click', () => {
-                        videoPlayer.muted = !videoPlayer.muted;
-                        soundLabel.textContent = videoPlayer.muted ? 'Unmute' : 'Mute';
-                        soundBtn.setAttribute('aria-label', videoPlayer.muted ? 'Unmute video' : 'Mute video');
-                        soundBtn.setAttribute('aria-pressed', videoPlayer.muted ? 'false' : 'true');
-                        ensurePlay();
-                    });
-                }
             }
         });
     </script>
