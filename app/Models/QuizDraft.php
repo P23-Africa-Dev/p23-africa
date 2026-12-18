@@ -11,7 +11,9 @@ use Illuminate\Database\Eloquent\Prunable;
 /**
  * A readiness assessment that was started but (maybe) not finished. Saved step
  * by step as the visitor moves on, like ContactDraft. Kept apart from
- * quiz_submissions so unfinished assessments never reach the Marketing Engine.
+ * quiz_submissions so unfinished assessments never count as finished ones. The
+ * bridge mirrors it to the Marketing Engine as "quiz_drafts", which lists it and
+ * turns an abandoned one with an email into a CRM lead.
  *
  * Steps follow the page's "N of 8": 1 = business profile, 2..8 = categories 1..7.
  */

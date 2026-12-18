@@ -256,17 +256,18 @@ class QuizAssessmentTest extends TestCase
         $this->assertSame(0, QuizDraft::count());
     }
 
-    public function test_finished_assessments_are_mirrored_to_the_marketing_engine_but_drafts_are_not(): void
+    public function test_finished_assessments_and_drafts_are_mirrored_to_the_marketing_engine(): void
     {
         $this->assertSame('quiz_submissions', BridgeResources::forModel(QuizSubmission::class));
-        $this->assertNull(BridgeResources::forModel(QuizDraft::class));
+        $this->assertSame('quiz_drafts', BridgeResources::forModel(QuizDraft::class));
         config(['bridge.enabled' => true]);
 
         $this->postJson('/quiz/draft', $this->payload([], false, ['reached_step' => 2]))->assertNoContent();
-        $this->assertSame(0, BridgeOutbox::count());
+        $this->assertSame(1, BridgeOutbox::where('resource', 'quiz_drafts')->count());
 
         $this->postJson('/submit-challenge', $this->payload($this->answers(2)))->assertOk();
         $this->assertSame(1, BridgeOutbox::where('resource', 'quiz_submissions')->count());
+        $this->assertSame(1, BridgeOutbox::where('resource', 'quiz_drafts')->count(), 'closing the draft updates the same pending change');
     }
 
     public function test_the_visitor_gets_the_quiz_and_result_email_in_their_language(): void
