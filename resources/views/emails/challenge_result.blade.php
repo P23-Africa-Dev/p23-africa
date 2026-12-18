@@ -48,7 +48,7 @@
     </p>
 
     <p style="margin-top: 24px; font-size: 13px; color: #64748b;">
-        P23 Africa — Helping Global Businesses Enter &amp; Grow Across Africa
+        P23 Africa | Helping Global Businesses Enter &amp; Grow Across Africa
     </p>
 </body>
 </html>
