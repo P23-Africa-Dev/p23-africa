@@ -2394,8 +2394,8 @@
         height: 82px;
         border-radius: 50%;
         background: rgba(0, 60, 50, 0.9);
-        border: 2px solid rgba(255, 255, 255, 0.9);
-        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32), 0 0 0 10px rgba(255, 255, 255, 0.14);
+        /* border: 2px solid rgba(255, 255, 255, 0.9); */
+        /* box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32), 0 0 0 10px rgba(255, 255, 255, 0.14); */
         display: inline-flex;
         align-items: center;
         justify-content: center;
