@@ -5,7 +5,7 @@
             "src": "api/index.php",
             "use": "vercel-php-launcher@file:../../builders/vercel-php-launcher",
             "config": {
-                "excludeFiles": "{public/images/**,public/fonts/**,public/playbook/**,node_modules/**,tests/**,vendor/google/apiclient-services/**,builders/**}"
+                "excludeFiles": "{public/images/**,public/videos/**,public/fonts/**,public/playbook/**,node_modules/**,tests/**,vendor/google/apiclient-services/**,builders/**}"
             }
         },
         {

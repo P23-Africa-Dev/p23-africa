@@ -2334,8 +2334,20 @@
         touch-action: pan-y;
     }
 
+    .home-video-player {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        background: #072620;
+    }
+
     .home-video-facade {
-        position: relative;
+        position: absolute;
+        inset: 0;
+        z-index: 2;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -2348,18 +2360,8 @@
         overflow: hidden;
     }
 
-    .home-video-poster {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .home-video-facade:hover .home-video-poster,
-    .home-video-facade:focus-visible .home-video-poster {
-        transform: scale(1.03);
+    .home-video-facade[hidden] {
+        display: none !important;
     }
 
     .home-video-scrim {
@@ -2421,25 +2423,30 @@
         border: 1px solid rgba(255, 255, 255, 0.2);
     }
 
-    .home-video-iframe {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        border: 0;
-        display: block;
+    .home-video-cta-wrap {
+        margin-top: 22px;
+        text-align: center;
     }
 
-    /* Blocks clicks/taps on Google Drive's top-right pop-out icon */
-    .home-video-popout-shield {
-        position: absolute;
-        top: 0;
-        right: 0;
-        width: 72px;
-        height: 68px;
-        z-index: 4;
-        background: transparent;
-        cursor: default;
+    .home-video-cta-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: 'GT Walsheim Con', var(--font-sans), sans-serif;
+        font-size: clamp(16px, 1.4vw, 19px);
+        font-weight: 600;
+        color: #003c32;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        text-decoration-thickness: 1.5px;
+        letter-spacing: 0.2px;
+        transition: color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .home-video-cta-link:hover,
+    .home-video-cta-link:focus-visible {
+        color: #0d6e5c;
+        opacity: 0.9;
     }
 
     @media (max-width: 700px) {
@@ -2587,19 +2594,22 @@
     </section>
 
     {{-- ==========================================
-         INTRO VIDEO SHOWCASE (INLINE, POP-OUT BLOCKED)
+         INTRO VIDEO SHOWCASE (SELF-HOSTED NATIVE MP4)
          ========================================== --}}
     <section class="home-video-section" id="intro-video" aria-label="P23 Africa Overview Video" data-no-reveal>
         <div class="home-video-container">
-            <div class="home-video-frame" id="homeVideoFrame" data-drive-id="1rAhjcVdwtSeQ4ngUovTALOYfGs9XGnup">
+            <div class="home-video-frame" id="homeVideoFrame">
+                <video
+                    id="homeVideoPlayer"
+                    class="home-video-player"
+                    preload="metadata"
+                    playsinline
+                    controlsList="nodownload"
+                    disablePictureInPicture
+                    oncontextmenu="return false;">
+                    <source src="{{ asset('videos/p23-overview.mp4') }}#t=0.1" type="video/mp4">
+                </video>
                 <button type="button" class="home-video-facade" id="homeVideoFacade" aria-label="Play P23 Africa overview video">
-                    <img
-                        class="home-video-poster"
-                        src="https://drive.google.com/thumbnail?id=1rAhjcVdwtSeQ4ngUovTALOYfGs9XGnup&sz=w1280"
-                        alt="P23 Africa overview video preview"
-                        loading="lazy"
-                        decoding="async"
-                        onerror="this.style.display='none'">
                     <span class="home-video-scrim" aria-hidden="true"></span>
                     <span class="home-video-play-wrap">
                         <span class="home-video-play-btn" aria-hidden="true">
@@ -2610,6 +2620,11 @@
                         <span class="home-video-play-label">Play Video</span>
                     </span>
                 </button>
+            </div>
+            <div class="home-video-cta-wrap">
+                <a href="{{ locale_route('quiz') }}" class="home-video-cta-link">
+                    To know where you stand before entering Africa Market, click here!
+                </a>
             </div>
         </div>
     </section>
@@ -3444,39 +3459,28 @@
                 });
             }
 
-            // Hardened Click-to-Play Google Drive Video Facade (blocks pop-out & redirects)
-            const videoFrame = document.getElementById('homeVideoFrame');
+            // Self-Hosted Native HTML5 Video Player (Click-to-Play Inline, Zero External Redirects)
+            const videoPlayer = document.getElementById('homeVideoPlayer');
             const videoFacade = document.getElementById('homeVideoFacade');
-            if (videoFrame && videoFacade) {
+            if (videoPlayer && videoFacade) {
                 videoFacade.addEventListener('click', function() {
-                    const driveId = videoFrame.getAttribute('data-drive-id');
-                    if (!driveId) return;
+                    videoFacade.hidden = true;
+                    videoPlayer.controls = true;
+                    if (videoPlayer.currentTime < 0.2) {
+                        videoPlayer.currentTime = 0;
+                    }
+                    const playPromise = videoPlayer.play();
+                    if (playPromise && typeof playPromise.catch === 'function') {
+                        playPromise.catch(function() {
+                            videoPlayer.controls = true;
+                        });
+                    }
+                });
 
-                    const iframe = document.createElement('iframe');
-                    iframe.className = 'home-video-iframe';
-                    iframe.src = 'https://drive.google.com/file/d/' + encodeURIComponent(driveId) + '/preview?autoplay=1';
-                    iframe.title = 'P23 Africa Overview Video';
-                    iframe.setAttribute('allow', 'autoplay; fullscreen; encrypted-media');
-                    iframe.setAttribute('allowfullscreen', '');
-                    iframe.setAttribute('referrerpolicy', 'no-referrer');
-                    // Explicitly omits allow-popups & allow-top-navigation to block Drive redirects/pop-outs
-                    iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
-
-                    const shield = document.createElement('div');
-                    shield.className = 'home-video-popout-shield';
-                    shield.setAttribute('aria-hidden', 'true');
-                    shield.addEventListener('click', function(ev) {
-                        ev.preventDefault();
-                        ev.stopPropagation();
-                    });
-                    shield.addEventListener('contextmenu', function(ev) {
-                        ev.preventDefault();
-                    });
-
-                    videoFrame.innerHTML = '';
-                    videoFrame.appendChild(iframe);
-                    videoFrame.appendChild(shield);
-                }, { once: true });
+                videoPlayer.addEventListener('ended', function() {
+                    videoPlayer.controls = false;
+                    videoFacade.hidden = false;
+                });
             }
         });
     </script>
