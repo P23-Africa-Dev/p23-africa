@@ -31,7 +31,7 @@
                 <li>
                     <strong>{{ $cat['id'] }}. {{ $cat['title'] }}:</strong>
                     {{ $cat['score'] === null ? 'N/A (Direct entry)' : $cat['score'] . ' / 6' }}
-                    — {{ $cat['headline'] ?? '' }}
+                    - {{ $cat['headline'] ?? '' }}
                 </li>
             @endforeach
         </ul>
