@@ -213,11 +213,20 @@ body.contact-flow-page #navbar.bg-scrolling .main-nav>.subscribe #btn:hover{colo
 .cf-kc-choice>span{font-size:15px;padding:10px 12px}
 .cf-kc .cf-actions{margin-top:40px}
 }
-/* Required-field markers (pink matches the progress bar) */
-.cf-req{color:#df77c5;font-weight:700;margin-left:2px}
-.cf-optional{font-weight:400;color:#898d8d;font-size:13px}
-.cf-field.cf-required{position:relative}
-.cf-field.cf-required:after{content:'*';position:absolute;top:15px;right:20px;z-index:3;color:#df77c5;font:700 18px/18px 'Contact Condensed',sans-serif;pointer-events:none}
-.cf-form .cf-field.cf-required :where(input,select){padding-right:32px}
-.cf-header .cf-restored{margin:10px auto 0;max-width:560px;padding:8px 14px;border-radius:999px;background:rgba(223,119,197,.18);font-size:13px;line-height:18px}
-.cf-header .cf-restored button{margin-left:6px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+
+/* Contact Information strip at the bottom of the contact page. */
+.cf-contact-info{max-width:1057px;margin:48px auto 0;padding:32px 40px;background:#fff;border:1px solid #e2e2e2;border-radius:24px;box-shadow:0 10px 24px rgba(10,61,67,.08)}
+.cf-contact-info__title{margin:0 0 24px;font:800 18px/1.3 'Montserrat',sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#0a3d43;text-align:center}
+.cf-contact-info__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.cf-contact-info__item{display:flex;align-items:center;gap:14px;padding:16px 20px;border:1px solid #e7eeed;border-radius:16px;background:#f8fbfa;color:#0a3d43;text-decoration:none;transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+a.cf-contact-info__item:hover,a.cf-contact-info__item:focus-visible{border-color:#0a3d43;box-shadow:0 8px 18px rgba(10,61,67,.1);transform:translateY(-2px);color:#0a3d43;outline:none}
+.cf-contact-info__icon{flex:0 0 42px;width:42px;height:42px;border-radius:50%;background:#0a3d43;color:#fff;display:inline-flex;align-items:center;justify-content:center}
+.cf-contact-info__text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cf-contact-info__label{font:700 12px/1.2 'Montserrat',sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#5b7477}
+.cf-contact-info__value{font:700 16px/1.35 'Contact Condensed',sans-serif;letter-spacing:.4px;color:#0a3d43;word-break:break-word}
+@media(max-width:767px){
+.cf-contact-info{margin-top:32px;padding:24px 20px;border-radius:20px}
+.cf-contact-info__title{font-size:16px;margin-bottom:18px}
+.cf-contact-info__grid{grid-template-columns:1fr;gap:12px}
+.cf-contact-info__item{padding:14px 16px}
+}

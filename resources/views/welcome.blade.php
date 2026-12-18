@@ -2307,6 +2307,161 @@
             gap: 10px;
         }
     }
+
+    /* ==========================================
+       HOMEPAGE INTRO VIDEO SHOWCASE (FACADE + HARDENED EMBED)
+       ========================================== */
+    .home-video-section {
+        background: #ffffff;
+        padding: clamp(44px, 5.5vw, 76px) 20px;
+        touch-action: pan-y;
+    }
+
+    .home-video-container {
+        max-width: 1040px;
+        margin: 0 auto;
+    }
+
+    .home-video-frame {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border-radius: 22px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #003c32 0%, #072620 100%);
+        box-shadow: 0 24px 60px rgba(0, 60, 50, 0.14);
+        border: 1px solid rgba(0, 60, 50, 0.08);
+        touch-action: pan-y;
+    }
+
+    .home-video-facade {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        overflow: hidden;
+    }
+
+    .home-video-poster {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .home-video-facade:hover .home-video-poster,
+    .home-video-facade:focus-visible .home-video-poster {
+        transform: scale(1.03);
+    }
+
+    .home-video-scrim {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at center, rgba(0, 60, 50, 0.25) 0%, rgba(2, 24, 20, 0.58) 100%);
+        pointer-events: none;
+    }
+
+    .home-video-play-wrap {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .home-video-play-btn {
+        width: 82px;
+        height: 82px;
+        border-radius: 50%;
+        background: rgba(0, 60, 50, 0.9);
+        border: 2px solid rgba(255, 255, 255, 0.9);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32), 0 0 0 10px rgba(255, 255, 255, 0.14);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .home-video-play-btn svg {
+        margin-left: 4px;
+    }
+
+    .home-video-facade:hover .home-video-play-btn,
+    .home-video-facade:focus-visible .home-video-play-btn {
+        transform: scale(1.08);
+        background: #0d4036;
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.4), 0 0 0 14px rgba(82, 204, 180, 0.24);
+    }
+
+    .home-video-facade:focus-visible {
+        outline: 3px solid #52ccb4;
+        outline-offset: -3px;
+    }
+
+    .home-video-play-label {
+        display: inline-block;
+        padding: 6px 16px;
+        border-radius: 999px;
+        background: rgba(2, 24, 20, 0.72);
+        color: #ffffff;
+        font-family: 'GT Walsheim Con', sans-serif;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0.4px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .home-video-iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        display: block;
+    }
+
+    /* Blocks clicks/taps on Google Drive's top-right pop-out icon */
+    .home-video-popout-shield {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 72px;
+        height: 68px;
+        z-index: 4;
+        background: transparent;
+        cursor: default;
+    }
+
+    @media (max-width: 700px) {
+        .home-video-section {
+            padding: 36px 15px;
+        }
+        .home-video-frame {
+            border-radius: 16px;
+        }
+        .home-video-play-btn {
+            width: 64px;
+            height: 64px;
+        }
+        .home-video-play-btn svg {
+            width: 24px;
+            height: 24px;
+        }
+        .home-video-play-label {
+            font-size: 13px;
+            padding: 5px 14px;
+        }
+    }
 </style>
 
 @section('content')
@@ -2427,6 +2582,34 @@
                         <span class="partner-logo-name">{{ $logo['name'] }}</span>
                     </div>
                 @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- ==========================================
+         INTRO VIDEO SHOWCASE (INLINE, POP-OUT BLOCKED)
+         ========================================== --}}
+    <section class="home-video-section" id="intro-video" aria-label="P23 Africa Overview Video" data-no-reveal>
+        <div class="home-video-container">
+            <div class="home-video-frame" id="homeVideoFrame" data-drive-id="1rAhjcVdwtSeQ4ngUovTALOYfGs9XGnup">
+                <button type="button" class="home-video-facade" id="homeVideoFacade" aria-label="Play P23 Africa overview video">
+                    <img
+                        class="home-video-poster"
+                        src="https://drive.google.com/thumbnail?id=1rAhjcVdwtSeQ4ngUovTALOYfGs9XGnup&sz=w1280"
+                        alt="P23 Africa overview video preview"
+                        loading="lazy"
+                        decoding="async"
+                        onerror="this.style.display='none'">
+                    <span class="home-video-scrim" aria-hidden="true"></span>
+                    <span class="home-video-play-wrap">
+                        <span class="home-video-play-btn" aria-hidden="true">
+                            <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l11.01-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14Z"/>
+                            </svg>
+                        </span>
+                        <span class="home-video-play-label">Play Video</span>
+                    </span>
+                </button>
             </div>
         </div>
     </section>
@@ -3259,6 +3442,41 @@
                         document.body.style.overflow = '';
                     }
                 });
+            }
+
+            // Hardened Click-to-Play Google Drive Video Facade (blocks pop-out & redirects)
+            const videoFrame = document.getElementById('homeVideoFrame');
+            const videoFacade = document.getElementById('homeVideoFacade');
+            if (videoFrame && videoFacade) {
+                videoFacade.addEventListener('click', function() {
+                    const driveId = videoFrame.getAttribute('data-drive-id');
+                    if (!driveId) return;
+
+                    const iframe = document.createElement('iframe');
+                    iframe.className = 'home-video-iframe';
+                    iframe.src = 'https://drive.google.com/file/d/' + encodeURIComponent(driveId) + '/preview?autoplay=1';
+                    iframe.title = 'P23 Africa Overview Video';
+                    iframe.setAttribute('allow', 'autoplay; fullscreen; encrypted-media');
+                    iframe.setAttribute('allowfullscreen', '');
+                    iframe.setAttribute('referrerpolicy', 'no-referrer');
+                    // Explicitly omits allow-popups & allow-top-navigation to block Drive redirects/pop-outs
+                    iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
+
+                    const shield = document.createElement('div');
+                    shield.className = 'home-video-popout-shield';
+                    shield.setAttribute('aria-hidden', 'true');
+                    shield.addEventListener('click', function(ev) {
+                        ev.preventDefault();
+                        ev.stopPropagation();
+                    });
+                    shield.addEventListener('contextmenu', function(ev) {
+                        ev.preventDefault();
+                    });
+
+                    videoFrame.innerHTML = '';
+                    videoFrame.appendChild(iframe);
+                    videoFrame.appendChild(shield);
+                }, { once: true });
             }
         });
     </script>
