@@ -254,8 +254,6 @@ return [
         'plans' => 'Expansionspläne in Afrika',
         'plans_ph' => 'Beschreiben Sie kurz Ihre Ziele, Ihren Zeitplan und was Sie in Afrika erreichen möchten...',
         'intake_hint' => '14 Diagnosefragen in 7 Kategorien · Sofortige individuelle Auswertung.',
-        'privacy' => 'P23 Africa speichert Ihre Antworten fortlaufend, um Ihnen Ihre Auswertung zu senden und sich wegen Ihrer Expansion bei Ihnen zu melden. Siehe unsere :link.',
-        'privacy_link' => 'Datenschutzerklärung',
         'start' => 'Bewertung starten',
         'error_required' => 'Bitte geben Sie Ihren vollständigen Namen, Ihre geschäftliche E-Mail und Ihren Unternehmensnamen an, um fortzufahren.',
         'error_email' => 'Bitte geben Sie eine gültige geschäftliche E-Mail-Adresse ein.',

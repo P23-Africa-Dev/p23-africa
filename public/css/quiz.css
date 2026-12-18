@@ -2354,7 +2354,7 @@ body {
 }
 
 /* ==========================================================
-   Readiness assessment: privacy note, anti-bot field, no-gap banner
+   Readiness assessment: anti-bot field, no-gap banner
    ========================================================== */
 .quiz-hp {
     position: absolute !important;
@@ -2362,18 +2362,6 @@ body {
     width: 1px;
     height: 1px;
     overflow: hidden;
-}
-
-.assessment-privacy-note {
-    margin: 18px 0 0;
-    font-size: 13px;
-    line-height: 1.5;
-    color: #64748b;
-}
-
-.assessment-privacy-note a {
-    color: #0a3d43;
-    text-decoration: underline;
 }
 
 .scorecard-risk-banner--ok {

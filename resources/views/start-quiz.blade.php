@@ -100,10 +100,6 @@
                                     </div>
                                 </div>
 
-                                <p class="assessment-privacy-note">
-                                    {!! $t('privacy', ['link' => '<a href="' . e(locale_route('privacy')) . '" target="_blank" rel="noopener">' . e($t('privacy_link')) . '</a>']) !!}
-                                </p>
-
                                 <div class="assessment-footer-bar assessment-footer-bar--intake">
                                     <p class="assessment-hint-note">{{ $t('intake_hint') }}</p>
                                     <button type="submit" class="btn next-question-btn assessment-primary-btn">

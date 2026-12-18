@@ -254,8 +254,6 @@ return [
         'plans' => 'Projets d’expansion en Afrique',
         'plans_ph' => 'Décrivez brièvement vos objectifs, votre calendrier et ce que vous souhaitez accomplir en Afrique...',
         'intake_hint' => '14 questions de diagnostic réparties en 7 catégories · Bilan personnalisé immédiat.',
-        'privacy' => 'P23 Africa enregistre vos réponses au fur et à mesure afin de vous envoyer votre bilan et de vous recontacter au sujet de votre expansion. Consultez notre :link.',
-        'privacy_link' => 'Politique de confidentialité',
         'start' => 'Commencer l’évaluation',
         'error_required' => 'Veuillez indiquer votre nom complet, votre e-mail professionnel et le nom de votre entreprise pour continuer.',
         'error_email' => 'Veuillez saisir une adresse e-mail professionnelle valide.',
