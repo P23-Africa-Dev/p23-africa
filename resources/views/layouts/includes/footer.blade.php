@@ -22,6 +22,7 @@
                         <a href="{{ locale_route('services') }}">{{ __('footer.what_we_do') }}</a>
                         <a href="{{ locale_route('event') }}">{{ __('nav.events') }}</a>
                         <a href="{{ locale_route('resource-hub') }}">{{ __('nav.resource_hub_title') }}</a>
+                        <a href="{{ locale_route('quiz') }}">{{ __('nav.quiz') }}</a>
                         <a href="{{ locale_route('contact') }}">{{ __('footer.lets_collaborate') }}</a>
                     </div>
 
