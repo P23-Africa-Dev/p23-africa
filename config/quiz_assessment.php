@@ -91,11 +91,11 @@ return [
             'feedback' => [
                 'red' => [
                     'headline' => 'Unvalidated demand is your biggest commercial risk',
-                    'feedback' => 'You do not yet have direct evidence that local customers want your offering—or are willing to pay for it at your target price. What sells well in your home market often requires adaptation in Africa.',
+                    'feedback' => 'You do not yet have direct evidence that local customers want your offering, or are willing to pay for it at your target price. What sells well in your home market often requires adaptation in Africa.',
                     'nextStep' => 'Speak directly with prospective buyers in-market to test the problem you solve, buying triggers, and realistic price sensitivity.',
                 ],
                 'amber' => [
-                    'headline' => 'Early interest exists—validate willingness to pay',
+                    'headline' => 'Early interest exists: validate willingness to pay',
                     'feedback' => 'You have gathered initial signals of demand, but you still need sharper insight into local buying behaviour, decision-making cycles, and whether interest converts into paid orders.',
                     'nextStep' => 'Run structured customer interviews or a small pilot offer to verify pricing, purchase frequency, and product-fit tweaks.',
                 ],
@@ -123,13 +123,13 @@ return [
             'feedback' => [
                 'red' => [
                     'headline' => 'Blind spots on local and alternative competition',
-                    'feedback' => 'You have not yet mapped out the full competitive landscape. In many African markets, your real competition includes agile local players, low-cost imports, and informal alternatives—not just familiar international brands.',
+                    'feedback' => 'You have not yet mapped out the full competitive landscape. In many African markets, your real competition includes agile local players, low-cost imports, and informal alternatives, not just familiar international brands.',
                     'nextStep' => 'Audit your top 5–10 direct and indirect competitors, covering pricing, distribution reach, product specs, and after-sales support.',
                 ],
                 'amber' => [
                     'headline' => 'Competitors identified, differentiation needs sharpening',
                     'feedback' => 'You know who you are up against, but your value proposition and pricing advantage need clearer benchmarking against what local buyers already use and trust.',
-                    'nextStep' => 'Define the 2–3 concrete reasons a customer should switch to you—whether total cost of ownership, quality, availability, or local service.',
+                    'nextStep' => 'Define the 2–3 concrete reasons a customer should switch to you, such as total cost of ownership, quality, availability, or local service.',
                 ],
                 'green' => [
                     'headline' => 'Well-positioned to compete',
@@ -187,7 +187,7 @@ return [
             'feedback' => [
                 'red' => [
                     'headline' => 'High partner-selection risk',
-                    'feedback' => 'Rushing into an agreement with the first willing distributor—especially an exclusive one—is one of the most expensive mistakes in African expansion. You need independent vetting before committing.',
+                    'feedback' => 'Rushing into an agreement with the first willing distributor (especially an exclusive one) is one of the most expensive mistakes in African expansion. You need independent vetting before committing.',
                     'nextStep' => 'Build a longlist of potential partners and run structured checks on their market reputation, customer access, and competing brands.',
                 ],
                 'amber' => [
@@ -197,7 +197,7 @@ return [
                 ],
                 'green' => [
                     'headline' => 'Strong, independently vetted partner pipeline',
-                    'feedback' => 'You have assessed potential partners rigorously across commercial reach, financial health, and brand fit—putting you in a strong negotiating position.',
+                    'feedback' => 'You have assessed potential partners rigorously across commercial reach, financial health, and brand fit, putting you in a strong negotiating position.',
                     'nextStep' => 'Finalise performance-based agreements with clear sales targets, reporting rhythms, non-exclusivity milestones, and clean exit clauses.',
                 ],
                 'na' => [
@@ -229,7 +229,7 @@ return [
                 ],
                 'amber' => [
                     'headline' => 'Core rules identified, operational gaps remain',
-                    'feedback' => 'You have researched key regulations, but end-to-end execution—freight, customs clearance, warehousing, and local infrastructure—needs further tightening to avoid costly bottlenecks.',
+                    'feedback' => 'You have researched key regulations, but end-to-end execution (freight, customs clearance, warehousing, and local infrastructure) needs further tightening to avoid costly bottlenecks.',
                     'nextStep' => 'Map your full supply chain from origin to end-customer, validate lead times with experienced local logistics providers, and confirm any remaining approvals.',
                 ],
                 'green' => [
@@ -257,7 +257,7 @@ return [
                 'red' => [
                     'headline' => 'Under-resourced to sustain market entry',
                     'feedback' => 'Expanding into Africa usually takes longer and absorbs more working capital than initial forecasts suggest. Without a ring-fenced budget and clear internal ownership, expansion plans quickly stall.',
-                    'nextStep' => 'Build a 12-to-24-month market-entry budget including working capital, travel, legal/compliance, FX exposure, and ongoing operating costs—and assign one accountable internal owner.',
+                    'nextStep' => 'Build a 12-to-24-month market-entry budget including working capital, travel, legal/compliance, FX exposure, and ongoing operating costs, and assign one accountable internal owner.',
                 ],
                 'amber' => [
                     'headline' => 'Budget or internal bandwidth is tight',
@@ -266,7 +266,7 @@ return [
                 ],
                 'green' => [
                     'headline' => 'Fully backed to execute',
-                    'feedback' => 'You have paired a realistic market-entry budget with committed leadership and internal resources—giving your expansion the staying power needed to build traction.',
+                    'feedback' => 'You have paired a realistic market-entry budget with committed leadership and internal resources, giving your expansion the staying power needed to build traction.',
                     'nextStep' => 'Tie spending to clear stage-gate milestones and establish a monthly leadership review to track progress against budget and KPIs.',
                 ],
             ],
@@ -293,7 +293,7 @@ return [
             'rangeLabel' => '15–25 pts | 34%–60%',
             'gaugeColor' => '#D97706',
             'summary' => 'You have laid useful groundwork, but key commercial and operational blind spots remain. You likely have a clear sense of where you want to go, yet still need independent validation around pricing, routes to market, or local compliance before signing agreements.',
-            'focus' => 'Close your lowest-scoring categories first—especially any gaps in customer demand, competitive pricing, or regulatory requirements—so you avoid costly rework after launch.',
+            'focus' => 'Close your lowest-scoring categories first (especially any gaps in customer demand, competitive pricing, or regulatory requirements) so you avoid costly rework after launch.',
             'cta' => 'Book a Market Entry Gap Review',
         ],
         [
@@ -303,7 +303,7 @@ return [
             'maxPct' => 81,
             'rangeLabel' => '26–34 pts | 61%–81%',
             'gaugeColor' => '#2563EB',
-            'summary' => 'You have a strong strategic foundation and are well ahead of most businesses looking at Africa. What separates a smooth entry from a stalled launch now is sharper execution—specifically vetting local partners, stress-testing your working capital budget, and clearing final operational hurdles.',
+            'summary' => 'You have a strong strategic foundation and are well ahead of most businesses looking at Africa. What separates a smooth entry from a stalled launch now is sharper execution: specifically vetting local partners, stress-testing your working capital budget, and clearing final operational hurdles.',
             'focus' => 'Stress-test your weakest 1–2 categories, run independent due diligence on shortlisted partners, and lock in realistic timelines and cash-flow buffers.',
             'cta' => 'Book a Strategy & Partner-Readiness Session',
         ],
@@ -314,7 +314,7 @@ return [
             'maxPct' => 100,
             'rangeLabel' => '35–42 pts | 82%–100%',
             'gaugeColor' => '#059669',
-            'summary' => 'Your expansion is well-researched, commercially grounded, and backed by solid internal commitment. The main risk at this stage is execution drag—losing momentum on local relationships, supply chain friction, or post-entry channel management.',
+            'summary' => 'Your expansion is well-researched, commercially grounded, and backed by solid internal commitment. The main risk at this stage is execution drag: losing momentum on local relationships, supply chain friction, or post-entry channel management.',
             'focus' => 'Move decisively from planning to in-market execution, with clear KPIs, local accountability, and ongoing partner oversight.',
             'cta' => 'Schedule an Executive Execution Consultation',
         ],
