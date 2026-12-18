@@ -2342,27 +2342,35 @@
         object-fit: cover;
         display: block;
         background: #072620;
-        cursor: pointer;
     }
 
-    .home-video-facade {
+    .home-video-sound-btn {
         position: absolute;
-        inset: 0;
-        z-index: 2;
-        display: flex;
+        right: 16px;
+        bottom: 16px;
+        z-index: 3;
+        display: inline-flex;
         align-items: center;
-        justify-content: center;
-        width: 100%;
-        height: 100%;
-        padding: 0;
-        border: 0;
-        background: transparent;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        background: rgba(2, 24, 20, 0.72);
+        color: #ffffff;
+        font-family: 'GT Walsheim Con', var(--font-sans), sans-serif;
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 0.3px;
         cursor: pointer;
-        overflow: hidden;
+        backdrop-filter: blur(6px);
+        transition: background-color 0.2s ease, transform 0.2s ease;
     }
 
-    .home-video-facade[hidden] {
-        display: none !important;
+    .home-video-sound-btn:hover,
+    .home-video-sound-btn:focus-visible {
+        background: rgba(0, 60, 50, 0.92);
+        transform: translateY(-1px);
+        outline: none;
     }
 
     .home-video-scrim {
@@ -2595,7 +2603,7 @@
     </section>
 
     {{-- ==========================================
-         INTRO VIDEO SHOWCASE (SELF-HOSTED NATIVE MP4)
+         INTRO VIDEO SHOWCASE (AUTOPLAY + LOOP NATIVE MP4)
          ========================================== --}}
     <section class="home-video-section" id="intro-video" aria-label="P23 Africa Overview Video" data-no-reveal>
         <div class="home-video-container">
@@ -2603,23 +2611,16 @@
                 <video
                     id="homeVideoPlayer"
                     class="home-video-player"
-                    preload="metadata"
+                    autoplay
+                    loop
                     playsinline
-                    controlsList="nodownload"
+                    preload="auto"
                     disablePictureInPicture
                     oncontextmenu="return false;">
-                    <source src="{{ asset('videos/p23-overview.mp4') }}#t=0.1" type="video/mp4">
+                    <source src="{{ asset('videos/p23-overview.mp4') }}" type="video/mp4">
                 </video>
-                <button type="button" class="home-video-facade" id="homeVideoFacade" aria-label="Play P23 Africa overview video">
-                    <span class="home-video-scrim" aria-hidden="true"></span>
-                    <span class="home-video-play-wrap">
-                        <span class="home-video-play-btn" aria-hidden="true">
-                            <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l11.01-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14Z"/>
-                            </svg>
-                        </span>
-                        <span class="home-video-play-label">Play Video</span>
-                    </span>
+                <button type="button" class="home-video-sound-btn" id="homeVideoSoundBtn" aria-label="Unmute video" aria-pressed="false">
+                    <span id="homeVideoSoundLabel">Unmute</span>
                 </button>
             </div>
             <div class="home-video-cta-wrap">
@@ -3460,36 +3461,42 @@
                 });
             }
 
-            // Self-Hosted Native HTML5 Video Player (Click-to-Play/Pause Inline, No Native Controls)
+            // Self-Hosted Autoplay + Loop Native HTML5 Video (No Native Controls, Optional Sound Toggle)
             const videoPlayer = document.getElementById('homeVideoPlayer');
-            const videoFacade = document.getElementById('homeVideoFacade');
-            if (videoPlayer && videoFacade) {
-                videoFacade.addEventListener('click', function() {
-                    videoFacade.hidden = true;
-                    if (videoPlayer.ended || videoPlayer.currentTime < 0.2) {
-                        videoPlayer.currentTime = 0;
+            const soundBtn = document.getElementById('homeVideoSoundBtn');
+            const soundLabel = document.getElementById('homeVideoSoundLabel');
+            if (videoPlayer) {
+                videoPlayer.muted = true;
+                const ensurePlay = () => {
+                    const p = videoPlayer.play();
+                    if (p && typeof p.catch === 'function') {
+                        p.catch(() => {});
                     }
-                    const playPromise = videoPlayer.play();
-                    if (playPromise && typeof playPromise.catch === 'function') {
-                        playPromise.catch(function() {
-                            videoFacade.hidden = false;
+                };
+                ensurePlay();
+
+                if ('IntersectionObserver' in window) {
+                    const videoObserver = new IntersectionObserver((entries) => {
+                        entries.forEach((entry) => {
+                            if (entry.isIntersecting) {
+                                ensurePlay();
+                            } else {
+                                videoPlayer.pause();
+                            }
                         });
-                    }
-                });
+                    }, { threshold: 0.15 });
+                    videoObserver.observe(videoPlayer);
+                }
 
-                videoPlayer.addEventListener('click', function() {
-                    if (videoPlayer.paused) {
-                        videoFacade.hidden = true;
-                        videoPlayer.play();
-                    } else {
-                        videoPlayer.pause();
-                        videoFacade.hidden = false;
-                    }
-                });
-
-                videoPlayer.addEventListener('ended', function() {
-                    videoFacade.hidden = false;
-                });
+                if (soundBtn && soundLabel) {
+                    soundBtn.addEventListener('click', () => {
+                        videoPlayer.muted = !videoPlayer.muted;
+                        soundLabel.textContent = videoPlayer.muted ? 'Unmute' : 'Mute';
+                        soundBtn.setAttribute('aria-label', videoPlayer.muted ? 'Unmute video' : 'Mute video');
+                        soundBtn.setAttribute('aria-pressed', videoPlayer.muted ? 'false' : 'true');
+                        ensurePlay();
+                    });
+                }
             }
         });
     </script>
