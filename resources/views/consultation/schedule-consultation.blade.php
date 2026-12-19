@@ -35,7 +35,7 @@
     }
 
     .schedule-conversation-section {
-        background-image: url(../img/first-bg.png);
+        background-image: url('{{ asset('img/first-bg.png') }}');
         background-position: center;
         background-size: cover;
         background-repeat: no-repeat;
@@ -977,7 +977,7 @@
 
     /* MODAL BOX */
     .modal-box {
-        background-image: url(../img/first-bg.png);
+        background-image: url('{{ asset('img/first-bg.png') }}');
         background-position: center;
         background-size: cover;
         background-repeat: no-repeat;

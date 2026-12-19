@@ -60,7 +60,8 @@
             answers: {},
             cat5NA: false,
             submitting: false,
-            result: null
+            result: null,
+            bookingUrl: null
         };
 
         const $ = (id) => document.getElementById(id);
@@ -353,7 +354,8 @@
             $('resTierSummary').textContent = tier.summary;
             $('resTierFocus').textContent = tier.focus;
             $('resCtaLabel').textContent = tier.cta;
-            $('resCtaLink').setAttribute('href', URLS.contact);
+            // Their own pre-filled booking page; the contact form only if the assessment was not saved.
+            $('resCtaLink').setAttribute('href', state.bookingUrl || URLS.contact);
 
             // The biggest risk only when the weakest category is red or amber.
             const banner = $('riskBanner');
@@ -463,6 +465,7 @@
                 // Only a confirmed, scored answer from the server counts as success.
                 if (response.ok && body.status === 'ok' && body.result) {
                     state.result = body.result;
+                    state.bookingUrl = typeof body.booking_url === 'string' ? body.booking_url : null;
                     forgetLocally();
                     showStep(TOTAL_STEPS);
                     // A later retake is a new assessment.
@@ -503,6 +506,7 @@
             state.intake = emptyIntake();
             state.reachedStep = 0;
             state.result = null;
+            state.bookingUrl = null;
             forgetLocally();
             fillIntakeFields();
             renderMarketPills();

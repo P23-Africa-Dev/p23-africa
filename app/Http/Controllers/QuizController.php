@@ -294,7 +294,7 @@ class QuizController extends Controller
             'category_scores' => $visitorResult['categories'],
             'lowest_category' => $visitorResult['lowest_category'],
             'priority_gap' => $visitorResult['priority_gap'],
-            'contact_url' => locale_route('contact'),
+            'contact_url' => $submission?->bookingUrl() ?? locale_route('contact'),
         ]);
 
         // At most a few result emails to one address per hour, so the form cannot be used to flood someone's inbox.
@@ -337,6 +337,8 @@ class QuizController extends Controller
         return response()->json([
             'status' => 'ok',
             'submission_id' => $submission?->id,
+            // Opens the pre-filled call booking; falls back to the contact form if the save failed.
+            'booking_url' => $submission?->bookingUrl(),
             'result' => $result,
         ]);
     }
