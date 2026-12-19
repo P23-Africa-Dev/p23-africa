@@ -16,6 +16,7 @@ use App\Services\AdminNotificationService;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use App\Services\ContactLeadAssessment;
+use App\Services\Contact\ContactIntakeService;
 use App\Services\GoogleCalendarService;
 use App\Support\AssessmentToken;
 use App\Support\BotDetector;
@@ -539,30 +540,9 @@ class ContactController extends Controller
                 $this->closeDraft($request->input('draft_key'), $contactSubmission);
             }
 
-            // Send notification to admins
+            // Admin notification, CRM lead and the office + thank-you emails
             if ($contactSubmission->exists) {
-                try {
-                    AdminNotificationService::notifyNewContactForm($contactSubmission);
-                } catch (\Throwable $notifyError) {
-                    Log::warning('Failed to notify admins of contact submission', [
-                        'submission_id' => $contactSubmission->id,
-                        'error' => $notifyError->getMessage(),
-                    ]);
-                }
-
-                // Auto-create CRM lead from contact submission
-                try {
-                    $lead = Lead::createFromContactSubmission($contactSubmission);
-                    AdminNotificationService::notifyNewLead($lead);
-                } catch (\Throwable $e) {
-                    Log::error('Failed to create lead from contact submission', [
-                        'submission_id' => $contactSubmission->id,
-                        'error' => $e->getMessage()
-                    ]);
-                }
-
-                // Send emails using centralized method
-                $this->sendSubmissionEmails($contactSubmission);
+                app(ContactIntakeService::class)->afterSave($contactSubmission);
             }
 
             if ($request->expectsJson()) {
@@ -624,7 +604,7 @@ class ContactController extends Controller
         ]);
 
         try {
-            Mail::to('contact@p23africa.com')->send(new ContactFormMail(array_merge($data, [
+            Mail::to(app(ContactIntakeService::class)->notifyEmail())->send(new ContactFormMail(array_merge($data, [
                 'not_saved' => true,
             ])));
         } catch (\Throwable $mailError) {
@@ -839,13 +819,7 @@ class ContactController extends Controller
 
     private function slotRules(bool $allowToday = true): array
     {
-        return [
-            // Paid consultations are booked from tomorrow onwards (ConsultationController::scheduleSession).
-            'session_date' => 'required|date_format:Y-m-d|' . ($allowToday ? 'after_or_equal' : 'after') . ':today|before_or_equal:' . now()->addMonths(6)->format('Y-m-d'),
-            'session_time' => 'required|date_format:H:i',
-            // The scheduling page sends the IANA zone "Africa/Lagos" for WAT.
-            'timezone' => ['required', Rule::in(['GMT', 'UTC', 'WAT', 'Africa/Lagos'])],
-        ];
+        return ContactIntakeService::slotRules($allowToday);
     }
 
     /**
@@ -879,83 +853,13 @@ class ContactController extends Controller
         }
 
         $validated = $request->validate($this->slotRules());
-        $details = is_array($submission->project_details) ? $submission->project_details : [];
-        $details['discovery_request'] = [
-            'preferred_date' => $validated['session_date'],
-            'preferred_time' => $validated['session_time'],
-            'timezone' => $validated['timezone'],
-            'requested_at' => now()->toIso8601String(),
-        ];
-        $details['discovery_request'] += $this->bookDiscoveryCall($submission, $validated);
-        $submission->project_details = $details;
-        if ($submission->exists) {
-            try {
-                $submission->update(['project_details' => $details]);
-            } catch (\Throwable $e) {
-                Log::warning('Could not persist discovery_request to DB', ['error' => $e->getMessage()]);
-            }
-        }
-
-        try {
-            if ($submission->exists) {
-                AdminNotificationService::notifyNewContactForm($submission);
-            }
-            Mail::to('contact@p23africa.com')->send(new ContactFormMail(array_merge($submission->toArray(), ['notification' => 'discovery_request'])));
-        } catch (\Throwable $exception) {
-            Log::error('Discovery request notification failed', ['submission_id' => $submission->id, 'error' => $exception->getMessage()]);
-        }
+        app(ContactIntakeService::class)->recordDiscoveryRequest($submission, $validated);
 
         return response()->json([
             'success' => true,
             'message' => __('contact.flow.discovery_confirmed_body'),
             'user_email' => $submission->email,
         ]);
-    }
-
-    /**
-     * Put the discovery call on the P23 calendar with a Google Meet link. Google emails the invite to the
-     * visitor, which is what the confirmation modal promises. A calendar failure never loses the request:
-     * it is still stored and the team is notified to follow up by hand.
-     */
-    private function bookDiscoveryCall(ContactSubmission $submission, array $slot): array
-    {
-        try {
-            $timezone = $slot['timezone'] === 'WAT' ? 'Africa/Lagos' : $slot['timezone'];
-            $start = Carbon::createFromFormat('Y-m-d H:i', $slot['session_date'] . ' ' . $slot['session_time'], $timezone);
-            $end = $start->copy()->addMinutes((int) config('contact.discovery_call_minutes', 30));
-            $adminEmail = config('services.admin.email', 'contact@p23africa.com');
-            $description = "Discovery call\n\n"
-                . "Name: {$submission->name}\n"
-                . "Company: {$submission->company_name}\n"
-                . "Email: {$submission->email}\n"
-                . "Phone: {$submission->phone}\n\n"
-                . "Project:\n{$submission->message}\n\n"
-                . 'This call will be held on Google Meet.';
-
-            $result = app(GoogleCalendarService::class)->createEvent(
-                'P23 Africa Discovery Call',
-                $description,
-                $start->toIso8601String(),
-                $end->toIso8601String(),
-                $timezone,
-                [$adminEmail, $submission->email]
-            );
-
-            if (!empty($result['success'])) {
-                return [
-                    'status' => 'scheduled',
-                    'google_calendar_event_id' => $result['event_id'] ?? null,
-                    'meet_link' => $result['meet_link'] ?? null,
-                    'calendar_html_link' => $result['html_link'] ?? null,
-                ];
-            }
-
-            Log::warning('Discovery call calendar event not created', ['submission_id' => $submission->id, 'error' => $result['error'] ?? null]);
-        } catch (\Throwable $exception) {
-            Log::error('Discovery call calendar booking failed', ['submission_id' => $submission->id, 'error' => $exception->getMessage()]);
-        }
-
-        return ['status' => 'requested'];
     }
 
     /**
@@ -1162,46 +1066,5 @@ class ContactController extends Controller
     private function keyChallengeOptions(): array
     {
         return array_map(fn($key) => __("consultation.$key"), ['ch_sales', 'ch_marketing', 'ch_customers', 'ch_ops', 'ch_money', 'ch_fit', 'ch_scale']);
-    }
-
-    private function sendSubmissionEmails(ContactSubmission $submission)
-    {
-        try {
-            // Check if emails have already been sent for this submission
-            if ($submission->email_sent_at) {
-                Log::info('Emails already sent for this submission', [
-                    'submission_id' => $submission->id,
-                    'email' => $submission->email,
-                    'email_sent_at' => $submission->email_sent_at
-                ]);
-                return;
-            }
-
-            $submissionData = $submission->toArray();
-
-            Mail::to('contact@p23africa.com')->send(new ContactFormMail($submissionData));
-
-            if ($submission->email) {
-                Mail::to($submission->email)->send(
-                    (new ThankYouMail($submissionData))->locale($submission->locale ?: 'en')
-                );
-            }
-
-            // Only mark sent after SMTP succeeds; update solely this column so
-            // in-memory project_details never block delivery on older schemas.
-            ContactSubmission::whereKey($submission->id)->update(['email_sent_at' => now()]);
-            $submission->email_sent_at = now();
-
-            Log::info('Submission emails sent successfully', [
-                'submission_id' => $submission->id,
-                'email' => $submission->email
-            ]);
-        } catch (\Exception $mailException) {
-            Log::error('Failed to send submission emails', [
-                'error' => $mailException->getMessage(),
-                'submission_id' => $submission->id,
-                'email' => $submission->email
-            ]);
-        }
     }
 }

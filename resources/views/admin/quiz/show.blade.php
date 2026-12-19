@@ -72,6 +72,28 @@
                         </div>
                     </div>
 
+                    @if ($submission->contact_submission_id)
+                        @php
+                            $booked = $submission->bookedCall();
+                        @endphp
+                        <div class="card border-0 shadow-sm dark:bg-gray-800 dark-transition mb-4">
+                            <div class="card-body small">
+                                <div class="fw-semibold text-dark dark:text-gray-100 mb-1">
+                                    <i class="bi bi-calendar-check me-1" aria-hidden="true"></i>
+                                    {{ $booked ? 'Booked a call' : 'Started booking a call' }}
+                                </div>
+                                @if ($booked)
+                                    <div class="text-dark dark:text-gray-100">
+                                        {{ $booked['preferred_date'] ?? '' }} at {{ $booked['preferred_time'] ?? '' }}
+                                        {{ ($booked['timezone'] ?? '') === 'Africa/Lagos' ? 'WAT' : ($booked['timezone'] ?? '') }}
+                                        <span class="text-muted">({{ ($booked['status'] ?? '') === 'scheduled' ? 'on the calendar' : 'needs a calendar invite by hand' }})</span>
+                                    </div>
+                                @endif
+                                <a href="{{ orgRoute('admin.contact.show', $submission->contact_submission_id) }}">Open the enquiry #{{ $submission->contact_submission_id }}</a>
+                            </div>
+                        </div>
+                    @endif
+
                     @if ($submission->draft)
                         <div class="card border-0 shadow-sm dark:bg-gray-800 dark-transition">
                             <div class="card-body small">

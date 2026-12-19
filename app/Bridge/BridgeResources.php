@@ -38,6 +38,7 @@ use InvalidArgumentException;
  *  - files:        columns holding paths on the "public" disk; absolute
  *                  URLs are added under "_files"
  *  - translatable: content_translations are embedded under "_translations"
+ *  - omit:         columns never sent (e.g. secrets such as booking tokens)
  */
 final class BridgeResources
 {
@@ -72,7 +73,7 @@ final class BridgeResources
         'brn_submissions' => ['model' => BrnSubmission::class, 'table' => 'brn_submissions', 'push' => true],
 
         // Applications › Readiness assessments
-        'quiz_submissions' => ['model' => QuizSubmission::class, 'table' => 'quiz_submissions', 'push' => true],
+        'quiz_submissions' => ['model' => QuizSubmission::class, 'table' => 'quiz_submissions', 'push' => true, 'omit' => ['booking_token']],
         // Unfinished assessments and contact forms, saved step by step. The engine
         // lists them and turns abandoned ones with an email into CRM leads.
         'quiz_drafts' => ['model' => QuizDraft::class, 'table' => 'quiz_drafts', 'push' => true],
@@ -85,7 +86,7 @@ final class BridgeResources
     ];
 
     /**
-     * @return array{model: class-string, table: string, push: bool, files?: list<string>, translatable?: bool}
+     * @return array{model: class-string, table: string, push: bool, files?: list<string>, translatable?: bool, omit?: list<string>}
      */
     public static function get(string $resource): array
     {
