@@ -95,7 +95,7 @@
                                 <div class="assessment-footer-bar assessment-footer-bar--intake">
                                     <!-- <p class="assessment-hint-note">14 diagnostic questions across 7 readiness categories &middot; Instant tailored scorecard.</p> -->
                                     <button type="submit" class="btn next-question-btn assessment-primary-btn">
-                                        <span>Next Assessment</span>
+                                        <span>Next</span>
                                         <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
                                     </button>
                                 </div>
