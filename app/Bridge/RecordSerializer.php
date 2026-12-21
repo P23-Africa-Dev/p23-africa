@@ -46,6 +46,9 @@ final class RecordSerializer
 
         return $rows->map(function (object $row) use ($config, $translations) {
             $record = (array) $row;
+            foreach ($config['omit'] ?? [] as $column) {
+                unset($record[$column]);
+            }
 
             if (! empty($config['files'])) {
                 $record['_files'] = [];

@@ -51,5 +51,8 @@ return [
         'discovery_body' => 'Wählen Sie ein passendes Datum und eine Uhrzeit. Nach der Buchung erhalten Sie eine Bestätigung per E-Mail.',
         'discovery_confirmed' => 'Erstgespräch bestätigt!',
         'discovery_confirmed_body' => 'Eine Bestätigung mit Datum, Uhrzeit und Google-Meet-Link wurde an Ihre E-Mail-Adresse gesendet.',
+        'quiz_booking_body' => 'Hallo :name, wählen Sie einen passenden Termin für Ihr Gespräch über :company. Ihre Angaben aus der Bewertung liegen uns bereits vor, Sie müssen nichts weiter ausfüllen.',
+        'quiz_booking_done_title' => 'Ihr Gespräch ist bereits gebucht',
+        'quiz_booking_done_body' => 'Sie haben über Ihre Bewertung bereits ein Gespräch gebucht. Die Bestätigung und der Google-Meet-Link wurden an :email gesendet.',
     ],
 ];

@@ -143,7 +143,7 @@
 
             {{-- Content (admin / non-org users only) --}}
             @if (auth()->user() && (auth()->user()->hasRole('admin') || !auth()->user()->organization_id))
-                <div class="sidebar-section" x-data="{ open: {{ request()->routeIs('admin.events.*', 'admin.blogs.*', 'admin.playbooks.*', 'admin.contact.*', 'org.admin.events.*', 'org.admin.blogs.*', 'org.admin.playbooks.*', 'org.admin.contact.*') ? 'true' : 'false' }} }">
+                <div class="sidebar-section" x-data="{ open: {{ request()->routeIs('admin.events.*', 'admin.blogs.*', 'admin.playbooks.*', 'admin.contact.*', 'admin.quiz.*', 'org.admin.events.*', 'org.admin.blogs.*', 'org.admin.playbooks.*', 'org.admin.contact.*', 'org.admin.quiz.*') ? 'true' : 'false' }} }">
                     <button @click="open=!open" data-tooltip="Content" class="sidebar-dropdown-toggle">
                         <span class="sidebar-icon"><i class="bi bi-pencil-square"></i></span>
                         <span class="sidebar-text">Content</span>
@@ -171,6 +171,14 @@
                             <a href="{{ url($sidebarOrgPrefix . '/admin/contact/incomplete') }}"
                                 class="sidebar-subitem {{ request()->routeIs('admin.contact.drafts.*', 'org.admin.contact.drafts.*') ? 'active' : '' }}">
                                 <i class="bi bi-hourglass-split"></i><span>Incomplete Enquiries</span>
+                            </a>
+                            <a href="{{ url($sidebarOrgPrefix . '/admin/quiz-assessments') }}"
+                                class="sidebar-subitem {{ request()->routeIs('admin.quiz.*', 'org.admin.quiz.*') && !request()->routeIs('admin.quiz.drafts.*', 'org.admin.quiz.drafts.*') ? 'active' : '' }}">
+                                <i class="bi bi-clipboard-check"></i><span>Readiness Assessments</span>
+                            </a>
+                            <a href="{{ url($sidebarOrgPrefix . '/admin/quiz-assessments/incomplete') }}"
+                                class="sidebar-subitem {{ request()->routeIs('admin.quiz.drafts.*', 'org.admin.quiz.drafts.*') ? 'active' : '' }}">
+                                <i class="bi bi-hourglass-bottom"></i><span>Incomplete Assessments</span>
                             </a>
                         @endif
                     </div>

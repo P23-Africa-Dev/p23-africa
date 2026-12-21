@@ -416,7 +416,7 @@ class ClickReportController extends Controller
             'About_Page' => 'About Us',
             'Service_Page' => 'Our Services',
             'Sales_Page' => 'Sales',
-            'Quiz_Page' => 'Sales Quiz',
+            'Quiz_Page' => 'Readiness Quiz',
             'NOEL_Form_Page' => 'NOEL Interest Form',
             'Quiz_Start_Page' => 'Quiz Start',
             'student' => 'Student Portal',

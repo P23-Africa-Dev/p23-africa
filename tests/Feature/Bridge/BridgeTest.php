@@ -6,11 +6,14 @@ use App\Bridge\BridgeOutbox;
 use App\Bridge\BridgeSignature;
 use App\Bridge\OutboxDispatcher;
 use App\Models\Category;
+use App\Models\ContactDraft;
 use App\Models\ContactSubmission;
+use App\Models\QuizDraft;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class BridgeTest extends TestCase
@@ -63,6 +66,33 @@ class BridgeTest extends TestCase
             'record_id' => $contact->id,
             'action' => 'upsert',
         ]);
+    }
+
+    public function test_unfinished_forms_are_mirrored_step_by_step(): void
+    {
+        $quiz = QuizDraft::create([
+            'draft_key' => (string) Str::uuid(),
+            'status' => 'in_progress',
+            'reached_step' => 1,
+            'answers' => ['profile' => ['email' => 'ama@example.test'], 'questions' => []],
+            'email' => 'ama@example.test',
+            'last_activity_at' => now(),
+        ]);
+        $quiz->forceFill(['reached_step' => 2])->save();
+        $contact = ContactDraft::create([
+            'draft_key' => (string) Str::uuid(),
+            'status' => 'in_progress',
+            'reached_step' => 1,
+            'answers' => ['name' => 'Tunde'],
+            'name' => 'Tunde',
+            'last_activity_at' => now(),
+        ]);
+
+        $this->assertDatabaseHas('bridge_outbox', ['resource' => 'quiz_drafts', 'record_id' => $quiz->id, 'action' => 'upsert']);
+        $this->assertDatabaseHas('bridge_outbox', ['resource' => 'contact_drafts', 'record_id' => $contact->id, 'action' => 'upsert']);
+        $this->assertSame(2, BridgeOutbox::count());
+
+        $this->signedGet('/api/bridge/v1/records/quiz_drafts')->assertOk()->assertJsonPath('data.0.reached_step', 2);
     }
 
     public function test_nothing_is_queued_when_bridge_is_disabled(): void
