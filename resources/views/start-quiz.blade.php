@@ -34,7 +34,6 @@
                             <div class="progress-bar-fill" id="progressBar" style="width: 12.5%"></div>
                             <span class="progress-text" id="progressText">01 of 08</span>
                         </div>
-                        <span class="assessment-step-kicker" id="stepKicker">Executive Diagnostic &middot; ~4 Minutes</span>
                         <h1 class="question-text" id="questionText">LET'S START WITH YOUR BUSINESS</h1>
                         <p class="assessment-header-sub" id="headerSubtitle">
                             Before we assess your African expansion readiness, tell us a little about your company and your plans.
@@ -139,108 +138,89 @@
         </div>
 
         <!-- ==========================================================
-             STEP 8: INSTANT DYNAMIC READINESS SCORECARD
+             STEP 8: CLASSIC P23 TWO-COLUMN RESULTS & CHART SYSTEM
              ========================================================== -->
-        <div id="stepResults" class="scorecard-wrapper" hidden>
-            <!-- Executive Summary Card -->
-            <div class="scorecard-card print-break-inside">
-                <div class="scorecard-banner">
-                    <div>
-                        <div class="scorecard-kicker">Executive Readiness Scorecard</div>
-                        <h1 id="resGreeting" class="scorecard-title">African Market Entry Assessment Results</h1>
-                        <p id="resMeta" class="scorecard-meta">Prepared for Company &middot; Target Markets</p>
-                    </div>
-                    <div class="scorecard-date-col">
-                        <div id="resDate"></div>
-                        <div class="scorecard-confidential">Confidential Diagnostic</div>
-                    </div>
-                </div>
+        <div id="stepResults" class="fragile assessment-results-classic" hidden>
+            <div class="fragile-funnel-container container">
+                <div class="row g-4">
+                    <!-- Left Column: Header + Donut Chart + Legend -->
+                    <div class="col-lg-6 left-column">
+                        <div class="header-section mb-4">
+                            <h1>
+                                <span id="resEyebrow">YOUR READINESS TIER</span>
+                                <span id="resTierTitle" class="typing-text">EARLY EXPLORATION</span>
+                            </h1>
+                            <p id="resMeta" class="classic-res-meta">Prepared for Company &middot; Target Markets</p>
+                            <p id="resTierSummary" class="classic-res-summary"></p>
+                        </div>
 
-                <div class="scorecard-summary-grid">
-                    <div class="scorecard-gauge-col">
-                        <div class="scorecard-gauge">
-                            <svg viewBox="0 0 180 180" aria-hidden="true">
-                                <circle cx="90" cy="90" r="76" stroke="#e2e8f0" stroke-width="14" fill="none"></circle>
-                                <circle id="gaugeProgress" class="gauge-circle" cx="90" cy="90" r="76" stroke="#0a3d43" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="477.52" stroke-dashoffset="477.52"></circle>
-                            </svg>
-                            <div class="scorecard-gauge-center">
-                                <span id="resPercentage" class="scorecard-pct">0%</span>
-                                <span id="resRawScore" class="scorecard-raw">0 / 42 pts</span>
+                        <div class="chart-container d-flex flex-column align-items-start mb-4 mb-lg-0">
+                            <div class="chart-section classic-donut-wrap">
+                                <svg id="classicDonutSvg" viewBox="0 0 240 240" class="classic-donut-svg" role="img" aria-label="Readiness score breakdown chart"></svg>
+                                <div class="classic-donut-center">
+                                    <span id="resPercentage" class="classic-donut-pct">0%</span>
+                                    <span id="resRawScore" class="classic-donut-pts">0 / 42 pts</span>
+                                </div>
+                            </div>
+                            <ul class="chart-legend" id="classicChartLegend"></ul>
+                        </div>
+
+                        <div class="buttons-group no-print">
+                            <a id="resCtaLink" href="{{ locale_route('contact') }}" class="btn btn-purple-outline">
+                                <span id="resCtaLabel">Book a Strategy Session</span>
+                            </a>
+                            <button type="button" id="btnPrint" class="btn btn-dark-green">
+                                Print / Save PDF <i class="bi bi-printer"></i>
+                            </button>
+                            <button type="button" id="btnCopySummary" class="btn btn-purple-outline">
+                                Copy Summary
+                            </button>
+                            <button type="button" id="btnRetake" class="btn btn-dark-green">
+                                Retake <i class="bi bi-arrow-counterclockwise"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Animated Metric Bars + Right Panel -->
+                    <div class="col-lg-6 right-column">
+                        <div class="metrics-section mb-4" id="classicMetricsSection"></div>
+
+                        <div class="right-panel">
+                            <div class="edge-shape"></div>
+
+                            <div class="right-panel-container classic-brief">
+                                <div class="classic-risk-callout" id="classicTopRisk">
+                                    <div class="classic-risk-callout__head">
+                                        <span class="classic-risk-callout__tag">Biggest Immediate Risk</span>
+                                        <span class="classic-risk-callout__score" id="classicTopRiskScore">2 / 6</span>
+                                    </div>
+                                    <div class="classic-risk-callout__title" id="classicTopRiskTitle">Route to market</div>
+                                    <p class="classic-risk-callout__desc" id="classicTopRiskDesc"></p>
+                                </div>
+
+                                <div class="classic-brief-block" id="classicGapsBlock">
+                                    <h3>Priority Gaps to Address</h3>
+                                    <div id="classicRisksList" class="classic-gap-list"></div>
+                                </div>
+
+                                <div class="classic-brief-block" id="classicStrengthsBlock" hidden>
+                                    <h3>Strong Foundations</h3>
+                                    <div id="classicStrengthsList" class="classic-strength-pills"></div>
+                                </div>
+
+                                <div class="classic-brief-block classic-focus-panel">
+                                    <h3>Priority Focus</h3>
+                                    <p id="resTierFocus"></p>
+                                </div>
+
+                                <div class="classic-brief-block">
+                                    <h3>Top Next Steps</h3>
+                                    <ol id="classicNextStepsList" class="classic-steps-list"></ol>
+                                </div>
                             </div>
                         </div>
                     </div>
-
-                    <div class="scorecard-tier-col">
-                        <div class="scorecard-tier-meta">
-                            <span id="resTierBadge" class="scorecard-tier-badge">Readiness Tier</span>
-                            <span id="resTierRange" class="scorecard-tier-range">0%–33%</span>
-                        </div>
-                        <h2 id="resTierTitle" class="scorecard-tier-title">Building Momentum</h2>
-                        <p id="resTierSummary" class="scorecard-tier-summary"></p>
-
-                        <div class="scorecard-focus-box">
-                            <div class="scorecard-focus-label">Priority Focus</div>
-                            <p id="resTierFocus" class="scorecard-focus-text"></p>
-                        </div>
-
-                        <div class="scorecard-cta-wrap no-print">
-                            <a id="resCtaLink" href="{{ locale_route('contact') }}" class="btn next-question-btn assessment-primary-btn scorecard-cta-btn">
-                                <span id="resCtaLabel">Book a Strategy Session</span>
-                                <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
-                            </a>
-                        </div>
-                    </div>
                 </div>
-            </div>
-
-            <!-- Single Biggest Immediate Risk Banner -->
-            <div id="riskBanner" class="scorecard-risk-banner print-break-inside">
-                <div class="scorecard-risk-icon" aria-hidden="true">
-                    <i class="bi bi-exclamation-triangle-fill"></i>
-                </div>
-                <div>
-                    <div class="scorecard-risk-kicker">Your Single Biggest Immediate Risk</div>
-                    <div id="riskCategoryName" class="scorecard-risk-cat">Category Name</div>
-                    <p id="riskHeadline" class="scorecard-risk-headline"></p>
-                </div>
-            </div>
-
-            <!-- Horizontal Bar Chart Card -->
-            <div class="scorecard-card scorecard-section-pad print-break-inside">
-                <div class="scorecard-section-head">
-                    <div>
-                        <h3 class="scorecard-section-title">Readiness Breakdown by Category</h3>
-                        <p class="scorecard-section-sub">Score out of 6 points per applicable category</p>
-                    </div>
-                    <div class="scorecard-legend">
-                        <span><i class="dot dot--red"></i>0–2 Priority Gap</span>
-                        <span><i class="dot dot--amber"></i>3–4 Needs Work</span>
-                        <span><i class="dot dot--green"></i>5–6 Strong</span>
-                        <span><i class="dot dot--na"></i>N/A</span>
-                    </div>
-                </div>
-                <div id="barChartContainer" class="scorecard-bars"></div>
-            </div>
-
-            <!-- Detailed Category Feedback Cards -->
-            <div class="scorecard-feedback-section">
-                <h3 class="scorecard-section-title mb-3">Detailed Category Feedback &amp; Next Steps</h3>
-                <div id="feedbackCardsContainer" class="scorecard-feedback-grid"></div>
-            </div>
-
-            <!-- Utility Action Bar -->
-            <div class="scorecard-card scorecard-actions-bar no-print">
-                <div class="scorecard-actions-left">
-                    <button type="button" id="btnPrint" class="btn scorecard-util-dark">
-                        <i class="bi bi-printer me-2" aria-hidden="true"></i>Print / Save as PDF
-                    </button>
-                    <button type="button" id="btnCopySummary" class="btn scorecard-util-outline">
-                        <i class="bi bi-clipboard me-2" aria-hidden="true"></i>Copy Summary
-                    </button>
-                </div>
-                <button type="button" id="btnRetake" class="btn scorecard-util-ghost">
-                    <i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>Retake Assessment
-                </button>
             </div>
         </div>
 

@@ -95,7 +95,7 @@
                 el.qNum.textContent = '01';
                 el.progressBar.style.width = '12.5%';
                 el.progressText.textContent = '01 of 08';
-                el.stepKicker.textContent = 'Executive Diagnostic · ~4 Minutes';
+                if (el.stepKicker) el.stepKicker.textContent = 'Executive Diagnostic · ~4 Minutes';
                 el.qText.textContent = "LET'S START WITH YOUR BUSINESS";
                 el.headerSub.textContent = 'Before we assess your African expansion readiness, tell us a little about your company and your plans.';
             } else if (state.currentStep >= 1 && state.currentStep <= 7) {
@@ -104,7 +104,7 @@
                 el.qNum.textContent = String(stepNum).padStart(2, '0');
                 el.progressBar.style.width = ((stepNum / 8) * 100) + '%';
                 el.progressText.textContent = String(stepNum).padStart(2, '0') + ' of 08';
-                el.stepKicker.textContent = 'Category ' + cat.id + ' of 7 · 2 Questions';
+                if (el.stepKicker) el.stepKicker.textContent = 'Category ' + cat.id + ' of 7 · 2 Questions';
                 el.qText.textContent = cat.title.toUpperCase();
                 el.headerSub.textContent = 'Select the option that most accurately reflects your current stage for each question.';
             }
@@ -200,93 +200,168 @@
                 ? Array.from(state.selectedMarkets).join(', ')
                 : 'African Markets';
 
-            document.getElementById('resGreeting').textContent = 'Prepared for ' + displayName;
-            document.getElementById('resMeta').textContent = displayCompany + ' · Target Market(s): ' + marketsList;
-            document.getElementById('resDate').textContent = new Date().toLocaleDateString('en-GB', {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric'
-            });
-
-            const pctEl = document.getElementById('resPercentage');
-            const rawEl = document.getElementById('resRawScore');
-            const circle = document.getElementById('gaugeProgress');
-            const circumference = 2 * Math.PI * 76;
-
-            pctEl.textContent = percentage + '%';
-            rawEl.textContent = totalScore + ' / ' + maxPossible + ' pts';
-            circle.setAttribute('stroke', tier.gaugeColor);
-            circle.style.strokeDashoffset = circumference;
-            requestAnimationFrame(() => {
-                requestAnimationFrame(() => {
-                    circle.style.strokeDashoffset = circumference - (percentage / 100) * circumference;
-                });
-            });
-
-            const badgeEl = document.getElementById('resTierBadge');
-            badgeEl.textContent = 'Readiness Tier';
-            badgeEl.className = 'scorecard-tier-badge scorecard-tier-badge--' + tier.id;
-            document.getElementById('resTierRange').textContent = tier.rangeLabel;
-            document.getElementById('resTierTitle').textContent = tier.name;
+            document.getElementById('resEyebrow').textContent = 'YOUR READINESS TIER';
+            document.getElementById('resTierTitle').textContent = tier.name.toUpperCase();
+            document.getElementById('resMeta').textContent = 'Prepared for ' + displayName + ' (' + displayCompany + ') · ' + marketsList;
             document.getElementById('resTierSummary').textContent = tier.summary;
             document.getElementById('resTierFocus').textContent = tier.focus;
             document.getElementById('resCtaLabel').textContent = tier.cta;
             document.getElementById('resCtaLink').setAttribute('href', CONTACT_URL);
+            document.getElementById('resPercentage').textContent = percentage + '%';
+            document.getElementById('resRawScore').textContent = totalScore + ' / ' + maxPossible + ' pts';
 
+            // Classic P23 Chart Palette matching result-a / result-b / result-c
+            const sliceColors = ['#591044', '#118f73', '#b2ee02', '#fcdd0a', '#0a3d43', '#1ed2aa', '#283749'];
+            const metricThemes = [
+                { bg: 'purple-bg', fill: 'purple', item: 'purple' },
+                { bg: 'green-bg', fill: 'green', item: 'green' },
+                { bg: 'yellow-bg', fill: 'yellow', item: 'yellow' }
+            ];
+
+            // Build Dynamic Donut Chart (SVG) + Classic Legend
+            const donutSvg = document.getElementById('classicDonutSvg');
+            const legendEl = document.getElementById('classicChartLegend');
+            donutSvg.innerHTML = '';
+            legendEl.innerHTML = '';
+
+            const radius = 84;
+            const circumference = 2 * Math.PI * radius;
             const applicable = catResults.filter((r) => r.score !== null);
-            const lowestCat = applicable.reduce((min, cur) => (cur.score < min.score ? cur : min), applicable[0]);
-            document.getElementById('riskCategoryName').textContent = lowestCat.cat.title + ' (' + lowestCat.score + ' / 6 pts)';
-            document.getElementById('riskHeadline').textContent = lowestCat.cat.feedback[lowestCat.band].headline;
+            const sumForSlices = applicable.reduce((acc, r) => acc + Math.max(r.score, 0.5), 0) || 1;
 
-            const barContainer = document.getElementById('barChartContainer');
-            barContainer.innerHTML = '';
-            catResults.forEach(({ cat, score, band }) => {
-                const widthPct = score === null ? 100 : (score / 6) * 100;
-                const scoreLabel = score === null ? 'N/A' : score + ' / 6';
-                const row = document.createElement('div');
-                row.className = 'scorecard-bar-row';
-                row.innerHTML =
-                    '<div class="scorecard-bar-labels">' +
-                        '<span>' + cat.id + '. ' + cat.title + '</span>' +
-                        '<strong>' + scoreLabel + '</strong>' +
+            // Background track circle
+            const track = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            track.setAttribute('cx', '120');
+            track.setAttribute('cy', '120');
+            track.setAttribute('r', String(radius));
+            track.setAttribute('fill', 'none');
+            track.setAttribute('stroke', '#e8efee');
+            track.setAttribute('stroke-width', '26');
+            donutSvg.appendChild(track);
+
+            let offsetAcc = 0;
+            const legendWrap = document.createElement('div');
+            legendWrap.className = 'legend d-flex gap-2 flex-column';
+
+            catResults.forEach((item, idx) => {
+                const color = item.score === null ? '#cbd5e1' : sliceColors[idx % sliceColors.length];
+                if (item.score !== null) {
+                    const weight = Math.max(item.score, 0.5) / sumForSlices;
+                    const segLen = Math.max(weight * circumference - 3, 2);
+                    const seg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    seg.setAttribute('cx', '120');
+                    seg.setAttribute('cy', '120');
+                    seg.setAttribute('r', String(radius));
+                    seg.setAttribute('fill', 'none');
+                    seg.setAttribute('stroke', color);
+                    seg.setAttribute('stroke-width', '26');
+                    seg.setAttribute('stroke-dasharray', segLen + ' ' + circumference);
+                    seg.setAttribute('stroke-dashoffset', String(-offsetAcc));
+                    donutSvg.appendChild(seg);
+                    offsetAcc += weight * circumference;
+                }
+
+                const li = document.createElement('li');
+                const pctText = item.score === null ? 'N/A' : Math.round((item.score / 6) * 100) + '%';
+                li.innerHTML =
+                    '<div class="color-box" style="background-color:' + color + '"></div>' +
+                    '<span>' + item.cat.title + ' <strong>(' + pctText + ')</strong></span>';
+                legendWrap.appendChild(li);
+            });
+            legendEl.appendChild(legendWrap);
+
+            // Build Classic Animated Metric Bars (Right Column Top)
+            const metricsEl = document.getElementById('classicMetricsSection');
+            metricsEl.innerHTML = '';
+            catResults.forEach((item, idx) => {
+                const theme = metricThemes[idx % metricThemes.length];
+                const pct = item.score === null ? 0 : Math.round((item.score / 6) * 100);
+                const labelVal = item.score === null ? 'N/A' : pct + '%';
+
+                const metricDiv = document.createElement('div');
+                metricDiv.className = 'metric';
+                metricDiv.innerHTML =
+                    '<div class="progress-bar-container ' + theme.bg + ' mb-2">' +
+                        '<div class="progress-fill ' + theme.fill + '" data-width="' + pct + '%" style="width: 0%;"></div>' +
                     '</div>' +
-                    '<div class="scorecard-bar-track">' +
-                        '<div class="bar-fill scorecard-bar-fill scorecard-bar-fill--' + band + '" style="width: 0%;" data-target="' + widthPct + '%"></div>' +
+                    '<div class="metric-item ' + theme.item + '">' +
+                        '<div class="color-box"></div>' +
+                        '<p>' + item.cat.title + ' <span>' + labelVal + '</span></p>' +
                     '</div>';
-                barContainer.appendChild(row);
+                metricsEl.appendChild(metricDiv);
             });
 
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
-                    barContainer.querySelectorAll('.bar-fill').forEach((bar) => {
-                        bar.style.width = bar.getAttribute('data-target');
+                    metricsEl.querySelectorAll('.progress-fill').forEach((fill) => {
+                        fill.style.width = fill.getAttribute('data-width');
                     });
                 });
             });
 
-            const cardsContainer = document.getElementById('feedbackCardsContainer');
-            cardsContainer.innerHTML = '';
-            catResults.forEach(({ cat, score, band }) => {
-                const fb = cat.feedback[band];
-                let badgeText = 'Not Applicable';
-                if (band === 'red') badgeText = 'Priority Gap · ' + score + '/6';
-                else if (band === 'amber') badgeText = 'Needs Strengthening · ' + score + '/6';
-                else if (band === 'green') badgeText = 'Strong Foundation · ' + score + '/6';
+            // Build Executive Scannable Brief (Right Panel)
+            const risksList = document.getElementById('classicRisksList');
+            const strengthsBlock = document.getElementById('classicStrengthsBlock');
+            const strengthsList = document.getElementById('classicStrengthsList');
+            const gapsBlock = document.getElementById('classicGapsBlock');
+            const nextList = document.getElementById('classicNextStepsList');
 
-                const card = document.createElement('article');
-                card.className = 'scorecard-fb-card scorecard-fb-card--' + band + ' print-break-inside';
-                card.innerHTML =
-                    '<div class="scorecard-fb-head">' +
-                        '<h4>' + cat.id + '. ' + cat.title + '</h4>' +
-                        '<span class="scorecard-fb-badge scorecard-fb-badge--' + band + '">' + badgeText + '</span>' +
+            risksList.innerHTML = '';
+            strengthsList.innerHTML = '';
+            nextList.innerHTML = '';
+
+            const sortedByNeed = applicable.slice().sort((a, b) => a.score - b.score);
+            const lowestCat = sortedByNeed[0];
+
+            if (lowestCat) {
+                document.getElementById('classicTopRiskScore').textContent = lowestCat.score + ' / 6';
+                document.getElementById('classicTopRiskTitle').textContent = lowestCat.cat.title;
+                document.getElementById('classicTopRiskDesc').textContent = lowestCat.cat.feedback[lowestCat.band].headline;
+            }
+
+            // Priority gaps (score <= 4, excluding #1 already spotlighted above)
+            const otherGaps = sortedByNeed.filter((r) => r.score <= 4 && (!lowestCat || r.cat.id !== lowestCat.cat.id));
+            gapsBlock.hidden = otherGaps.length === 0;
+            otherGaps.forEach(({ cat, score, band }) => {
+                const row = document.createElement('div');
+                row.className = 'classic-gap-row';
+                row.innerHTML =
+                    '<div class="classic-gap-row__top">' +
+                        '<span class="classic-gap-row__name">' + cat.title + '</span>' +
+                        '<span class="classic-gap-row__pill classic-gap-row__pill--' + band + '">' + score + ' / 6</span>' +
                     '</div>' +
-                    '<div class="scorecard-fb-headline">' + fb.headline + '</div>' +
-                    '<p class="scorecard-fb-text">' + fb.feedback + '</p>' +
-                    '<div class="scorecard-fb-next">' +
-                        '<span>Recommended Next Step</span>' +
-                        '<p>' + fb.nextStep + '</p>' +
+                    '<p class="classic-gap-row__headline">' + cat.feedback[band].headline + '</p>';
+                risksList.appendChild(row);
+            });
+
+            // Strong foundations (score >= 5) + N/A note
+            const strengths = catResults.filter((r) => r.score !== null && r.score >= 5);
+            const naItems = catResults.filter((r) => r.score === null);
+            strengthsBlock.hidden = strengths.length === 0 && naItems.length === 0;
+            strengths.forEach(({ cat, score }) => {
+                const pill = document.createElement('span');
+                pill.className = 'classic-strength-pill';
+                pill.textContent = '✓ ' + cat.title + ' (' + score + '/6)';
+                strengthsList.appendChild(pill);
+            });
+            naItems.forEach(({ cat }) => {
+                const pill = document.createElement('span');
+                pill.className = 'classic-strength-pill classic-strength-pill--na';
+                pill.textContent = cat.title + ' (Direct entry · N/A)';
+                strengthsList.appendChild(pill);
+            });
+
+            // Top 3 Numbered Next Steps
+            sortedByNeed.slice(0, 3).forEach(({ cat, band }, idx) => {
+                const li = document.createElement('li');
+                li.className = 'classic-step-item';
+                li.innerHTML =
+                    '<span class="classic-step-num" aria-hidden="true">' + (idx + 1) + '</span>' +
+                    '<div class="classic-step-body">' +
+                        '<strong>' + cat.title + '</strong>' +
+                        '<p>' + cat.feedback[band].nextStep + '</p>' +
                     '</div>';
-                cardsContainer.appendChild(card);
+                nextList.appendChild(li);
             });
         }
 
