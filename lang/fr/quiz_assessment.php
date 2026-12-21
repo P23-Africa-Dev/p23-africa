@@ -255,6 +255,7 @@ return [
         'plans_ph' => 'Décrivez brièvement vos objectifs, votre calendrier et ce que vous souhaitez accomplir en Afrique...',
         'intake_hint' => '14 questions de diagnostic réparties en 7 catégories · Bilan personnalisé immédiat.',
         'start' => 'Commencer l’évaluation',
+        'next' => 'Suivant',
         'error_required' => 'Veuillez indiquer votre nom complet, votre e-mail professionnel et le nom de votre entreprise pour continuer.',
         'error_email' => 'Veuillez saisir une adresse e-mail professionnelle valide.',
         'error_website' => 'Veuillez saisir une adresse de site web valide, par exemple www.entreprise.com.',

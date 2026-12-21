@@ -2359,11 +2359,13 @@
     }
 
     .home-video-heading {
+        width: 100%;
         margin: 0 0 18px;
+        text-align: center;
         font-family: 'GT Walsheim Bold', 'Montserrat', sans-serif;
-        font-size: clamp(28px, 3vw, 42px);
+        font-size: clamp(23px, 2.5vw, 34px);
         font-weight: 800;
-        line-height: 1.12;
+        line-height: 1.15;
         letter-spacing: -0.02em;
         color: #0b1614;
     }

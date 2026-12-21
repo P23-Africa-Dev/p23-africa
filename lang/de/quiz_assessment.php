@@ -255,6 +255,7 @@ return [
         'plans_ph' => 'Beschreiben Sie kurz Ihre Ziele, Ihren Zeitplan und was Sie in Afrika erreichen möchten...',
         'intake_hint' => '14 Diagnosefragen in 7 Kategorien · Sofortige individuelle Auswertung.',
         'start' => 'Bewertung starten',
+        'next' => 'Weiter',
         'error_required' => 'Bitte geben Sie Ihren vollständigen Namen, Ihre geschäftliche E-Mail und Ihren Unternehmensnamen an, um fortzufahren.',
         'error_email' => 'Bitte geben Sie eine gültige geschäftliche E-Mail-Adresse ein.',
         'error_website' => 'Bitte geben Sie eine gültige Website-Adresse ein, zum Beispiel www.firma.com.',

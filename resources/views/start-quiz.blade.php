@@ -101,9 +101,8 @@
                                 </div>
 
                                 <div class="assessment-footer-bar assessment-footer-bar--intake">
-                                    <p class="assessment-hint-note">{{ $t('intake_hint') }}</p>
                                     <button type="submit" class="btn next-question-btn assessment-primary-btn">
-                                        <span>{{ $t('start') }}</span>
+                                        <span>{{ $t('next') }}</span>
                                         <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
                                     </button>
                                 </div>
