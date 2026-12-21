@@ -255,6 +255,7 @@ return [
         'plans_ph' => 'Briefly describe your goals, timeline, and what you hope to achieve in Africa...',
         'intake_hint' => '14 diagnostic questions across 7 readiness categories · Instant tailored scorecard.',
         'start' => 'Start Assessment',
+        'next' => 'Next',
         'error_required' => 'Please fill in your full name, work email and company name to continue.',
         'error_email' => 'Please enter a valid work email address.',
         'error_website' => 'Please enter a valid website address, such as www.company.com.',

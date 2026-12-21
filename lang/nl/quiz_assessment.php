@@ -255,6 +255,7 @@ return [
         'plans_ph' => 'Beschrijf kort uw doelen, planning en wat u in Afrika wilt bereiken...',
         'intake_hint' => '14 diagnostische vragen in 7 categorieën · Direct een persoonlijk rapport.',
         'start' => 'Start de beoordeling',
+        'next' => 'Volgende',
         'error_required' => 'Vul uw volledige naam, zakelijk e-mailadres en bedrijfsnaam in om door te gaan.',
         'error_email' => 'Vul een geldig zakelijk e-mailadres in.',
         'error_website' => 'Vul een geldig websiteadres in, zoals www.bedrijf.com.',
