@@ -1,6 +1,12 @@
 <?php
 
 return [
+    // Who gets the contact form emails and is invited to discovery calls.
+    // Leave CONTACT_NOTIFY_EMAIL unset in production; set your own address on a dev machine.
+    'notify_email' => env('CONTACT_NOTIFY_EMAIL', 'contact@p23africa.com'),
+    // Discovery-call calendar guest: CONTACT_NOTIFY_EMAIL when set, otherwise services.admin.email as before.
+    'calendar_guest_email' => env('CONTACT_NOTIFY_EMAIL'),
+
     'assessment_goals' => [
         'expand' => ['label' => 'Expand into African countries', 'service' => 'Market Entry & Expansion'],
         'research' => ['label' => 'Understand customers and competitors', 'service' => 'Market Entry & Expansion'],

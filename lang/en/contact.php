@@ -51,5 +51,8 @@ return [
         'discovery_body' => 'Pick a convenient date and time for your session. You’ll receive a confirmation email once it’s booked.',
         'discovery_confirmed' => 'Discovery Call Confirmed!',
         'discovery_confirmed_body' => 'A confirmation email containing the date, time, and Google Meet link has been sent to your registered email address.',
+        'quiz_booking_body' => 'Hi :name, pick a convenient date and time for your call about :company. We already have your details from the assessment, so there is nothing else to fill in.',
+        'quiz_booking_done_title' => 'Your call is already booked',
+        'quiz_booking_done_body' => 'You have already booked a call from your assessment. The confirmation and Google Meet link were sent to :email.',
     ],
 ];

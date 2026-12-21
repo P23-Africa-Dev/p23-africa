@@ -51,5 +51,8 @@ return [
         'discovery_body' => 'Kies een datum en tijd die u uitkomen. Na de boeking ontvangt u een bevestiging per e-mail.',
         'discovery_confirmed' => 'Kennismakingsgesprek bevestigd!',
         'discovery_confirmed_body' => 'Een bevestiging met datum, tijd en Google Meet-link is naar uw e-mailadres gestuurd.',
+        'quiz_booking_body' => 'Hallo :name, kies een geschikte datum en tijd voor uw gesprek over :company. We hebben uw gegevens al uit de beoordeling, u hoeft verder niets in te vullen.',
+        'quiz_booking_done_title' => 'Uw gesprek is al geboekt',
+        'quiz_booking_done_body' => 'U heeft via uw beoordeling al een gesprek geboekt. De bevestiging en de Google Meet-link zijn naar :email gestuurd.',
     ],
 ];

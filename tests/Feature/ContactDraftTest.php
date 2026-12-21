@@ -138,10 +138,10 @@ class ContactDraftTest extends TestCase
         $this->assertSame(1, ContactSubmission::count(), 'drafts never create enquiries');
     }
 
-    public function test_drafts_are_not_sent_to_the_marketing_engine(): void
+    public function test_drafts_are_mirrored_to_the_marketing_engine(): void
     {
-        $this->assertNull(BridgeResources::forModel(ContactDraft::class));
-        $this->assertNotContains(ContactDraft::class, BridgeResources::pushedModels());
+        $this->assertSame('contact_drafts', BridgeResources::forModel(ContactDraft::class));
+        $this->assertContains(ContactDraft::class, BridgeResources::pushedModels());
     }
 
     public function test_draft_saves_have_their_own_rate_limit(): void

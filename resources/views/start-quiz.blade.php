@@ -10,6 +10,9 @@
 @endsection
 
 @section('content')
+    @php
+        $t = fn (string $key, array $replace = []) => __('quiz_assessment.ui.' . $key, $replace);
+    @endphp
     <section class="main-quiz-section assessment-section">
         <div class="desktop-quiz-bg-overlay no-print">
             <img class="main-quiz-left-bg" src="{{ asset('images/main-quiz-left-bg.png') }}" alt="" />
@@ -19,7 +22,7 @@
         <!-- Inline Toast -->
         <div id="quizToast" class="quiz-toast no-print" role="status" aria-live="polite" hidden>
             <span class="quiz-toast__dot" aria-hidden="true"></span>
-            <span id="quizToastMsg">Action completed.</span>
+            <span id="quizToastMsg"></span>
         </div>
 
         <!-- ==========================================================
@@ -32,11 +35,11 @@
                         <div class="question-number-circle" id="questionNumber">01</div>
                         <div class="progress-container">
                             <div class="progress-bar-fill" id="progressBar" style="width: 12.5%"></div>
-                            <span class="progress-text" id="progressText">01 of 08</span>
+                            <span class="progress-text" id="progressText">{{ $t('step_of', ['current' => '01', 'total' => '08']) }}</span>
                         </div>
                         <h1 class="question-text" id="questionText">LET'S START WITH YOUR BUSINESS</h1>
                         <p class="assessment-header-sub" id="headerSubtitle">
-                            Before we assess your African expansion readiness, tell us a little about your company and your plans.
+                            {{ $t('intro_sub') }}
                         </p>
                     </div>
                 </div>
@@ -49,52 +52,56 @@
                             <form id="intakeForm" novalidate>
                                 <div id="intakeError" class="assessment-error" role="alert" hidden>
                                     <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
-                                    <span id="intakeErrorText">Please fill in the required fields.</span>
+                                    <span id="intakeErrorText">{{ $t('error_required') }}</span>
                                 </div>
 
                                 <div class="assessment-form-grid">
                                     <div class="assessment-field">
-                                        <label for="fullName">Full name <span class="req">*</span></label>
-                                        <input type="text" id="fullName" name="full_name" required autocomplete="name" placeholder="e.g. Sarah Jenkins" />
+                                        <label for="fullName">{{ $t('full_name') }} <span class="req">*</span></label>
+                                        <input type="text" id="fullName" name="full_name" required maxlength="255" autocomplete="name" placeholder="{{ $t('full_name_ph') }}" />
                                     </div>
                                     <div class="assessment-field">
-                                        <label for="email">Work email <span class="req">*</span></label>
-                                        <input type="email" id="email" name="email" required autocomplete="email" placeholder="e.g. sarah@company.com" />
+                                        <label for="email">{{ $t('email') }} <span class="req">*</span></label>
+                                        <input type="email" id="email" name="email" required maxlength="255" autocomplete="email" placeholder="{{ $t('email_ph') }}" />
                                     </div>
                                     <div class="assessment-field">
-                                        <label for="phone">Number / Phone</label>
-                                        <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="e.g. +44 7700 900077" />
+                                        <label for="phone">{{ $t('phone') }} <span class="opt">{{ $t('optional') }}</span></label>
+                                        <input type="tel" id="phone" name="phone" maxlength="50" autocomplete="tel" placeholder="{{ $t('phone_ph') }}" />
                                     </div>
                                     <div class="assessment-field">
-                                        <label for="companyName">Company name <span class="req">*</span></label>
-                                        <input type="text" id="companyName" name="company_name" required autocomplete="organization" placeholder="e.g. Meridian Industrial Group" />
+                                        <label for="companyName">{{ $t('company_name') }} <span class="req">*</span></label>
+                                        <input type="text" id="companyName" name="company_name" required maxlength="255" autocomplete="organization" placeholder="{{ $t('company_name_ph') }}" />
                                     </div>
                                     <div class="assessment-field">
-                                        <label for="website">Website <span class="opt">(optional)</span></label>
-                                        <input type="url" id="website" name="website" autocomplete="url" placeholder="https://www.company.com" />
+                                        <label for="website">{{ $t('website') }} <span class="opt">{{ $t('optional') }}</span></label>
+                                        <input type="text" inputmode="url" id="website" name="website" maxlength="2048" autocomplete="url" placeholder="{{ $t('website_ph') }}" />
                                     </div>
                                     <div class="assessment-field">
-                                        <label for="role">Role</label>
-                                        <input type="text" id="role" name="role" autocomplete="organization-title" placeholder="e.g. VP International Expansion / CEO" />
+                                        <label for="role">{{ $t('role') }} <span class="opt">{{ $t('optional') }}</span></label>
+                                        <input type="text" id="role" name="role" maxlength="255" autocomplete="organization-title" placeholder="{{ $t('role_ph') }}" />
                                     </div>
                                     <div class="assessment-field assessment-field--full">
-                                        <label for="industry">Industry</label>
-                                        <input type="text" id="industry" name="industry" placeholder="e.g. Clean Energy, FMCG, Manufacturing, FinTech, Agri-tech" />
+                                        <label for="industry">{{ $t('industry') }} <span class="opt">{{ $t('optional') }}</span></label>
+                                        <input type="text" id="industry" name="industry" maxlength="255" placeholder="{{ $t('industry_ph') }}" />
                                     </div>
                                     <div class="assessment-field assessment-field--full">
-                                        <label>Which markets are you interested in? <span class="opt">(select all that apply)</span></label>
-                                        <div id="marketsGrid" class="markets-pill-grid" role="group" aria-label="Target African markets"></div>
+                                        <label>{{ $t('markets') }} <span class="opt">{{ $t('markets_hint') }}</span></label>
+                                        <div id="marketsGrid" class="markets-pill-grid" role="group" aria-label="{{ $t('markets_group') }}"></div>
                                     </div>
                                     <div class="assessment-field assessment-field--full">
-                                        <label for="plans">African expansion plans</label>
-                                        <textarea id="plans" name="expansion_plans" rows="3" placeholder="Briefly describe your goals, timeline, and what you hope to achieve in Africa..."></textarea>
+                                        <label for="plans">{{ $t('plans') }} <span class="opt">{{ $t('optional') }}</span></label>
+                                        <textarea id="plans" name="expansion_plans" rows="3" maxlength="3000" placeholder="{{ $t('plans_ph') }}"></textarea>
+                                    </div>
+                                    {{-- Hidden from people; bots that fill every field are ignored by the server. --}}
+                                    <div class="quiz-hp" aria-hidden="true">
+                                        <label for="companyFax">Company fax</label>
+                                        <input type="text" id="companyFax" name="company_fax" tabindex="-1" autocomplete="off" />
                                     </div>
                                 </div>
 
                                 <div class="assessment-footer-bar assessment-footer-bar--intake">
-                                    <!-- <p class="assessment-hint-note">14 diagnostic questions across 7 readiness categories &middot; Instant tailored scorecard.</p> -->
                                     <button type="submit" class="btn next-question-btn assessment-primary-btn">
-                                        <span>Next</span>
+                                        <span>{{ $t('next') }}</span>
                                         <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
                                     </button>
                                 </div>
@@ -107,8 +114,8 @@
                                 <label class="cat5-na-label">
                                     <input type="checkbox" id="cat5NaCheckbox" />
                                     <span>
-                                        <strong>Not applicable: we plan to enter directly without distributors or local partners</strong>
-                                        <small>If checked, Category 5 is excluded from your total score (adjusted to out of 36 points) and marked N/A in your results report.</small>
+                                        <strong>{{ $t('na_title') }}</strong>
+                                        <small>{{ $t('na_desc') }}</small>
                                     </span>
                                 </label>
                             </div>
@@ -117,16 +124,21 @@
 
                             <div id="assessmentError" class="assessment-error" role="alert" hidden>
                                 <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
-                                <span>Please select an answer for both questions before continuing.</span>
+                                <span>{{ $t('answer_both') }}</span>
+                            </div>
+
+                            <div id="submitError" class="assessment-error" role="alert" hidden>
+                                <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+                                <span id="submitErrorText"></span>
                             </div>
 
                             <div class="assessment-footer-bar">
                                 <button type="button" id="btnPrev" class="btn assessment-back-btn">
                                     <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>
-                                    <span>Back</span>
+                                    <span>{{ $t('back') }}</span>
                                 </button>
                                 <button type="button" id="btnNext" class="btn next-question-btn assessment-primary-btn">
-                                    <span id="btnNextLabel">Next Category</span>
+                                    <span id="btnNextLabel">{{ $t('next_category') }}</span>
                                     <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
                                 </button>
                             </div>

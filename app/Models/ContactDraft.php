@@ -9,7 +9,9 @@ use Illuminate\Database\Eloquent\Prunable;
 /**
  * A contact form that was started but (maybe) not sent. Saved slide by slide
  * as the visitor presses Next. Kept apart from contact_submissions so that
- * unfinished forms never reach counts, exports, CRM imports or the bridge.
+ * unfinished forms never reach counts or exports. The bridge mirrors it to the
+ * Marketing Engine as "contact_drafts", which lists it and turns an abandoned
+ * one with an email into a CRM lead.
  */
 class ContactDraft extends Model
 {

@@ -51,5 +51,8 @@ return [
         'discovery_body' => 'Choisissez une date et une heure qui vous conviennent. Vous recevrez un e-mail de confirmation une fois la réservation faite.',
         'discovery_confirmed' => 'Appel découverte confirmé !',
         'discovery_confirmed_body' => 'Un e-mail de confirmation avec la date, l’heure et le lien Google Meet a été envoyé à votre adresse.',
+        'quiz_booking_body' => 'Bonjour :name, choisissez la date et l’heure qui vous conviennent pour votre appel au sujet de :company. Nous avons déjà vos coordonnées grâce à l’évaluation, vous n’avez rien d’autre à remplir.',
+        'quiz_booking_done_title' => 'Votre appel est déjà réservé',
+        'quiz_booking_done_body' => 'Vous avez déjà réservé un appel depuis votre évaluation. La confirmation et le lien Google Meet ont été envoyés à :email.',
     ],
 ];
