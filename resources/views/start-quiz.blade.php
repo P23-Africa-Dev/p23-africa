@@ -37,7 +37,7 @@
                             <div class="progress-bar-fill" id="progressBar" style="width: 12.5%"></div>
                             <span class="progress-text" id="progressText">{{ $t('step_of', ['current' => '01', 'total' => '08']) }}</span>
                         </div>
-                        <h1 class="question-text" id="questionText">LET'S START WITH YOUR BUSINESS</h1>
+                        <h1 class="question-text" id="questionText">{{ $t('intro_title') }}</h1>
                         <p class="assessment-header-sub" id="headerSubtitle">
                             {{ $t('intro_sub') }}
                         </p>
@@ -49,7 +49,7 @@
 
                         <!-- STEP 0: BUSINESS PROFILE INTAKE -->
                         <div id="stepIntake" class="assessment-panel">
-                            <form id="intakeForm" novalidate>
+                            <form id="intakeForm" method="POST" action="javascript:void(0)" novalidate>
                                 <div id="intakeError" class="assessment-error" role="alert" hidden>
                                     <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
                                     <span id="intakeErrorText">{{ $t('error_required') }}</span>
@@ -100,7 +100,7 @@
                                 </div>
 
                                 <div class="assessment-footer-bar assessment-footer-bar--intake">
-                                    <button type="submit" class="btn next-question-btn assessment-primary-btn">
+                                    <button type="button" id="btnIntakeNext" class="btn next-question-btn assessment-primary-btn">
                                         <span>{{ $t('next') }}</span>
                                         <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
                                     </button>
@@ -159,19 +159,19 @@
                     <div class="col-lg-6 left-column">
                         <div class="header-section mb-4">
                             <h1>
-                                <span id="resEyebrow">YOUR READINESS TIER</span>
-                                <span id="resTierTitle" class="typing-text">EARLY EXPLORATION</span>
+                                <span id="resEyebrow">{{ $t('readiness_tier') }}</span>
+                                <span id="resTierTitle" class="typing-text"></span>
                             </h1>
-                            <p id="resMeta" class="classic-res-meta">Prepared for Company &middot; Target Markets</p>
+                            <p id="resMeta" class="classic-res-meta"></p>
                             <p id="resTierSummary" class="classic-res-summary"></p>
                         </div>
 
                         <div class="chart-container d-flex flex-column align-items-start mb-4 mb-lg-0">
                             <div class="chart-section classic-donut-wrap">
-                                <svg id="classicDonutSvg" viewBox="0 0 240 240" class="classic-donut-svg" role="img" aria-label="Readiness score breakdown chart"></svg>
+                                <svg id="classicDonutSvg" viewBox="0 0 240 240" class="classic-donut-svg" role="img" aria-label="{{ $t('breakdown_title') }}"></svg>
                                 <div class="classic-donut-center">
                                     <span id="resPercentage" class="classic-donut-pct">0%</span>
-                                    <span id="resRawScore" class="classic-donut-pts">0 / 42 pts</span>
+                                    <span id="resRawScore" class="classic-donut-pts"></span>
                                 </div>
                             </div>
                             <ul class="chart-legend" id="classicChartLegend"></ul>
@@ -179,16 +179,16 @@
 
                         <div class="buttons-group no-print">
                             <a id="resCtaLink" href="{{ locale_route('contact') }}" class="btn btn-purple-outline">
-                                <span id="resCtaLabel">Book a Strategy Session</span>
+                                <span id="resCtaLabel"></span>
                             </a>
                             <button type="button" id="btnPrint" class="btn btn-dark-green">
-                                Print / Save PDF <i class="bi bi-printer"></i>
+                                {{ $t('print') }} <i class="bi bi-printer" aria-hidden="true"></i>
                             </button>
                             <button type="button" id="btnCopySummary" class="btn btn-purple-outline">
-                                Copy Summary
+                                {{ $t('copy') }}
                             </button>
                             <button type="button" id="btnRetake" class="btn btn-dark-green">
-                                Retake <i class="bi bi-arrow-counterclockwise"></i>
+                                {{ $t('retake') }} <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
                             </button>
                         </div>
                     </div>
@@ -203,30 +203,30 @@
                             <div class="right-panel-container classic-brief">
                                 <div class="classic-risk-callout" id="classicTopRisk">
                                     <div class="classic-risk-callout__head">
-                                        <span class="classic-risk-callout__tag">Biggest Immediate Risk</span>
-                                        <span class="classic-risk-callout__score" id="classicTopRiskScore">2 / 6</span>
+                                        <span class="classic-risk-callout__tag" id="classicTopRiskTag">{{ $t('risk_kicker') }}</span>
+                                        <span class="classic-risk-callout__score" id="classicTopRiskScore"></span>
                                     </div>
-                                    <div class="classic-risk-callout__title" id="classicTopRiskTitle">Route to market</div>
+                                    <div class="classic-risk-callout__title" id="classicTopRiskTitle"></div>
                                     <p class="classic-risk-callout__desc" id="classicTopRiskDesc"></p>
                                 </div>
 
                                 <div class="classic-brief-block" id="classicGapsBlock">
-                                    <h3>Priority Gaps to Address</h3>
+                                    <h3>{{ $t('priority_gaps_heading') }}</h3>
                                     <div id="classicRisksList" class="classic-gap-list"></div>
                                 </div>
 
                                 <div class="classic-brief-block" id="classicStrengthsBlock" hidden>
-                                    <h3>Strong Foundations</h3>
+                                    <h3>{{ $t('strong_foundations_heading') }}</h3>
                                     <div id="classicStrengthsList" class="classic-strength-pills"></div>
                                 </div>
 
                                 <div class="classic-brief-block classic-focus-panel">
-                                    <h3>Priority Focus</h3>
+                                    <h3>{{ $t('priority_focus') }}</h3>
                                     <p id="resTierFocus"></p>
                                 </div>
 
                                 <div class="classic-brief-block">
-                                    <h3>Top Next Steps</h3>
+                                    <h3>{{ $t('top_next_steps_heading') }}</h3>
                                     <ol id="classicNextStepsList" class="classic-steps-list"></ol>
                                 </div>
                             </div>

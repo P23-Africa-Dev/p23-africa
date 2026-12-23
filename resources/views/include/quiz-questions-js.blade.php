@@ -78,6 +78,7 @@
             headerSub: $('headerSubtitle'),
             marketsGrid: $('marketsGrid'),
             intakeForm: $('intakeForm'),
+            btnIntakeNext: $('btnIntakeNext'),
             intakeError: $('intakeError'),
             intakeErrorText: $('intakeErrorText'),
             cat5NaWrapper: $('cat5NaWrapper'),
@@ -266,25 +267,18 @@
             el.progressText.textContent = fmt(T.step_of, { current: pad(stepNum), total: pad(TOTAL_STEPS) });
 
             if (state.currentStep === 0) {
-                el.qNum.textContent = '01';
-                el.progressBar.style.width = '12.5%';
-                el.progressText.textContent = '01 of 08';
-                if (el.stepKicker) el.stepKicker.textContent = 'Executive Diagnostic · ~4 Minutes';
-                el.qText.textContent = "LET'S START WITH YOUR BUSINESS";
-                el.headerSub.textContent = 'Before we assess your African expansion readiness, tell us a little about your company and your plans.';
-            } else if (state.currentStep >= 1 && state.currentStep <= 7) {
-                const stepNum = state.currentStep + 1;
-                const cat = CATEGORIES[state.currentStep - 1];
-                el.qNum.textContent = String(stepNum).padStart(2, '0');
-                el.progressBar.style.width = ((stepNum / 8) * 100) + '%';
-                el.progressText.textContent = String(stepNum).padStart(2, '0') + ' of 08';
-                if (el.stepKicker) el.stepKicker.textContent = 'Category ' + cat.id + ' of 7 · 2 Questions';
-                el.qText.textContent = cat.title.toUpperCase();
-                el.headerSub.textContent = 'Select the option that most accurately reflects your current stage for each question.';
+                if (el.stepKicker) el.stepKicker.textContent = T.intro_kicker;
+                el.qText.textContent = T.intro_title;
+                el.headerSub.textContent = T.intro_sub;
+                return;
             }
+
             const cat = CATEGORIES[state.currentStep - 1];
-            el.stepKicker.textContent = fmt(T.category_kicker, { id: cat.id, total: CATEGORIES.length });
-            el.qText.textContent = cat.title.toUpperCase();
+            if (!cat) return;
+            if (el.stepKicker) {
+                el.stepKicker.textContent = fmt(T.category_kicker, { id: cat.id, total: CATEGORIES.length });
+            }
+            el.qText.textContent = String(cat.title || '').toUpperCase();
             el.headerSub.textContent = T.category_sub;
         }
 
@@ -334,33 +328,28 @@
         }
 
         function renderResults(result) {
-            const displayName = state.intake.fullName || T.default_name;
-            const displayCompany = state.intake.companyName || T.default_company;
+            if (!result || !result.tier) return;
+
+            const displayName = (state.intake.fullName || '').trim() || T.default_name;
+            const displayCompany = (state.intake.companyName || '').trim() || T.default_company;
             const marketLabels = MARKETS.filter((m) => state.selectedMarkets.has(m.value)).map((m) => m.label);
+            const marketsText = marketLabels.length ? marketLabels.join(', ') : T.african_markets;
 
-            $('resGreeting').textContent = fmt(T.prepared_for, { name: displayName });
-            $('resMeta').textContent = displayCompany + ' · ' + fmt(T.target_markets, {
-                markets: marketLabels.length ? marketLabels.join(', ') : T.african_markets
-            });
+            const tier = result.tier;
+            const categories = Array.isArray(result.categories) ? result.categories : [];
 
-            const percentage = Math.round((totalScore / maxPossible) * 100);
-            const tier = getTierForPercentage(percentage);
-
-            const displayName = state.intake.fullName.trim() || 'Executive';
-            const displayCompany = state.intake.companyName.trim() || 'Your Company';
-            const marketsList = state.selectedMarkets.size > 0
-                ? Array.from(state.selectedMarkets).join(', ')
-                : 'African Markets';
-
-            document.getElementById('resEyebrow').textContent = 'YOUR READINESS TIER';
-            document.getElementById('resTierTitle').textContent = tier.name.toUpperCase();
-            document.getElementById('resMeta').textContent = 'Prepared for ' + displayName + ' (' + displayCompany + ') · ' + marketsList;
-            document.getElementById('resTierSummary').textContent = tier.summary;
-            document.getElementById('resTierFocus').textContent = tier.focus;
-            document.getElementById('resCtaLabel').textContent = tier.cta;
-            document.getElementById('resCtaLink').setAttribute('href', CONTACT_URL);
-            document.getElementById('resPercentage').textContent = percentage + '%';
-            document.getElementById('resRawScore').textContent = totalScore + ' / ' + maxPossible + ' pts';
+            $('resEyebrow').textContent = T.readiness_tier;
+            $('resTierTitle').textContent = String(tier.name || '').toUpperCase();
+            $('resMeta').textContent = fmt(T.prepared_for, { name: displayName }) +
+                ' (' + displayCompany + ') · ' +
+                fmt(T.target_markets, { markets: marketsText });
+            $('resTierSummary').textContent = tier.summary || '';
+            $('resTierFocus').textContent = tier.focus || '';
+            $('resCtaLabel').textContent = tier.cta || '';
+            // Their own pre-filled booking page; the localized contact form only if the assessment was not saved.
+            $('resCtaLink').setAttribute('href', state.bookingUrl || URLS.contact);
+            $('resPercentage').textContent = result.percentage + '%';
+            $('resRawScore').textContent = fmt(T.points, { score: result.total_score, max: result.max_score });
 
             // Classic P23 Chart Palette matching result-a / result-b / result-c
             const sliceColors = ['#591044', '#118f73', '#b2ee02', '#fcdd0a', '#0a3d43', '#1ed2aa', '#283749'];
@@ -371,17 +360,16 @@
             ];
 
             // Build Dynamic Donut Chart (SVG) + Classic Legend
-            const donutSvg = document.getElementById('classicDonutSvg');
-            const legendEl = document.getElementById('classicChartLegend');
+            const donutSvg = $('classicDonutSvg');
+            const legendEl = $('classicChartLegend');
             donutSvg.innerHTML = '';
             legendEl.innerHTML = '';
 
             const radius = 84;
             const circumference = 2 * Math.PI * radius;
-            const applicable = catResults.filter((r) => r.score !== null);
-            const sumForSlices = applicable.reduce((acc, r) => acc + Math.max(r.score, 0.5), 0) || 1;
+            const applicable = categories.filter((c) => c.score !== null);
+            const sumForSlices = applicable.reduce((acc, c) => acc + Math.max(c.score, 0.5), 0) || 1;
 
-            // Background track circle
             const track = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
             track.setAttribute('cx', '120');
             track.setAttribute('cy', '120');
@@ -392,10 +380,10 @@
             donutSvg.appendChild(track);
 
             let offsetAcc = 0;
-            const legendWrap = document.createElement('div');
-            legendWrap.className = 'legend d-flex gap-2 flex-column';
+            const legendWrap = make('div', 'legend d-flex gap-2 flex-column');
 
-            catResults.forEach((item, idx) => {
+            categories.forEach((item, idx) => {
+                const max = item.max || 6;
                 const color = item.score === null ? '#cbd5e1' : sliceColors[idx % sliceColors.length];
                 if (item.score !== null) {
                     const weight = Math.max(item.score, 0.5) / sumForSlices;
@@ -413,38 +401,44 @@
                     offsetAcc += weight * circumference;
                 }
 
-                const li = document.createElement('li');
-                const pctText = item.score === null ? 'N/A' : Math.round((item.score / 6) * 100) + '%';
-                li.innerHTML =
-                    '<div class="color-box" style="background-color:' + color + '"></div>' +
-                    '<span>' + item.cat.title + ' <strong>(' + pctText + ')</strong></span>';
+                const li = make('li');
+                const box = make('div', 'color-box');
+                box.style.backgroundColor = color;
+                const span = make('span', '', item.title + ' ');
+                const pctText = item.score === null ? T.na_short : Math.round((item.score / max) * 100) + '%';
+                span.appendChild(make('strong', '', '(' + pctText + ')'));
+                li.appendChild(box);
+                li.appendChild(span);
                 legendWrap.appendChild(li);
             });
             legendEl.appendChild(legendWrap);
 
             // Build Classic Animated Metric Bars (Right Column Top)
-            const metricsEl = document.getElementById('classicMetricsSection');
+            const metricsEl = $('classicMetricsSection');
             metricsEl.innerHTML = '';
-            catResults.forEach((item, idx) => {
+            categories.forEach((item, idx) => {
+                const max = item.max || 6;
                 const theme = metricThemes[idx % metricThemes.length];
-                const pct = item.score === null ? 0 : Math.round((item.score / 6) * 100);
-                const labelVal = item.score === null ? 'N/A' : pct + '%';
+                const pct = item.score === null ? 0 : Math.round((item.score / max) * 100);
+                const labelVal = item.score === null ? T.na_short : pct + '%';
 
-                const metricDiv = document.createElement('div');
-                metricDiv.className = 'metric';
-                metricDiv.innerHTML =
-                    '<div class="progress-bar-container ' + theme.bg + ' mb-2">' +
-                        '<div class="progress-fill ' + theme.fill + '" data-width="' + pct + '%" style="width: 0%;"></div>' +
-                    '</div>' +
-                    '<div class="metric-item ' + theme.item + '">' +
-                        '<div class="color-box"></div>' +
-                        '<p>' + item.cat.title + ' <span>' + labelVal + '</span></p>' +
-                    '</div>';
+                const metricDiv = make('div', 'metric');
+                const barWrap = make('div', 'progress-bar-container ' + theme.bg + ' mb-2');
+                const barFill = make('div', 'progress-fill ' + theme.fill);
+                barFill.setAttribute('data-width', pct + '%');
+                barFill.style.width = '0%';
+                barWrap.appendChild(barFill);
+
+                const itemRow = make('div', 'metric-item ' + theme.item);
+                itemRow.appendChild(make('div', 'color-box'));
+                const p = make('p', '', item.title + ' ');
+                p.appendChild(make('span', '', labelVal));
+                itemRow.appendChild(p);
+
+                metricDiv.appendChild(barWrap);
+                metricDiv.appendChild(itemRow);
                 metricsEl.appendChild(metricDiv);
             });
-            requestAnimationFrame(() => requestAnimationFrame(() => {
-                barContainer.querySelectorAll('.bar-fill').forEach((bar) => { bar.style.width = bar.dataset.target; });
-            }));
 
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
@@ -455,67 +449,68 @@
             });
 
             // Build Executive Scannable Brief (Right Panel)
-            const risksList = document.getElementById('classicRisksList');
-            const strengthsBlock = document.getElementById('classicStrengthsBlock');
-            const strengthsList = document.getElementById('classicStrengthsList');
-            const gapsBlock = document.getElementById('classicGapsBlock');
-            const nextList = document.getElementById('classicNextStepsList');
+            const risksList = $('classicRisksList');
+            const strengthsBlock = $('classicStrengthsBlock');
+            const strengthsList = $('classicStrengthsList');
+            const gapsBlock = $('classicGapsBlock');
+            const nextList = $('classicNextStepsList');
 
             risksList.innerHTML = '';
             strengthsList.innerHTML = '';
             nextList.innerHTML = '';
 
             const sortedByNeed = applicable.slice().sort((a, b) => a.score - b.score);
-            const lowestCat = sortedByNeed[0];
+            const lowestCat = result.lowest_category || sortedByNeed[0] || null;
 
             if (lowestCat) {
-                document.getElementById('classicTopRiskScore').textContent = lowestCat.score + ' / 6';
-                document.getElementById('classicTopRiskTitle').textContent = lowestCat.cat.title;
-                document.getElementById('classicTopRiskDesc').textContent = lowestCat.cat.feedback[lowestCat.band].headline;
+                const lowestMax = lowestCat.max || 6;
+                if (result.priority_gap) {
+                    $('classicTopRiskTag').textContent = T.risk_kicker;
+                    $('classicTopRiskScore').textContent = lowestCat.score + ' / ' + lowestMax;
+                    $('classicTopRiskTitle').textContent = lowestCat.title;
+                    $('classicTopRiskDesc').textContent = lowestCat.headline || '';
+                } else {
+                    $('classicTopRiskTag').textContent = T.no_gap_kicker;
+                    $('classicTopRiskScore').textContent = lowestCat.score + ' / ' + lowestMax;
+                    $('classicTopRiskTitle').textContent = lowestCat.title;
+                    $('classicTopRiskDesc').textContent = fmt(T.no_gap_text, { title: lowestCat.title });
+                }
             }
 
-            // Priority gaps (score <= 4, excluding #1 already spotlighted above)
-            const otherGaps = sortedByNeed.filter((r) => r.score <= 4 && (!lowestCat || r.cat.id !== lowestCat.cat.id));
+            // Priority gaps (red/amber, excluding #1 already spotlighted above)
+            const otherGaps = sortedByNeed.filter((c) => c.band !== 'green' && (!lowestCat || c.id !== lowestCat.id));
             gapsBlock.hidden = otherGaps.length === 0;
-            otherGaps.forEach(({ cat, score, band }) => {
-                const row = document.createElement('div');
-                row.className = 'classic-gap-row';
-                row.innerHTML =
-                    '<div class="classic-gap-row__top">' +
-                        '<span class="classic-gap-row__name">' + cat.title + '</span>' +
-                        '<span class="classic-gap-row__pill classic-gap-row__pill--' + band + '">' + score + ' / 6</span>' +
-                    '</div>' +
-                    '<p class="classic-gap-row__headline">' + cat.feedback[band].headline + '</p>';
+            otherGaps.forEach((c) => {
+                const row = make('div', 'classic-gap-row');
+                const top = make('div', 'classic-gap-row__top');
+                top.appendChild(make('span', 'classic-gap-row__name', c.title));
+                top.appendChild(make('span', 'classic-gap-row__pill classic-gap-row__pill--' + c.band, c.score + ' / ' + (c.max || 6)));
+                row.appendChild(top);
+                row.appendChild(make('p', 'classic-gap-row__headline', c.headline || ''));
                 risksList.appendChild(row);
             });
 
-            // Strong foundations (score >= 5) + N/A note
-            const strengths = catResults.filter((r) => r.score !== null && r.score >= 5);
-            const naItems = catResults.filter((r) => r.score === null);
+            // Strong foundations (green) + N/A note
+            const strengths = categories.filter((c) => c.score !== null && c.band === 'green');
+            const naItems = categories.filter((c) => c.score === null);
             strengthsBlock.hidden = strengths.length === 0 && naItems.length === 0;
-            strengths.forEach(({ cat, score }) => {
-                const pill = document.createElement('span');
-                pill.className = 'classic-strength-pill';
-                pill.textContent = '✓ ' + cat.title + ' (' + score + '/6)';
-                strengthsList.appendChild(pill);
+            strengths.forEach((c) => {
+                strengthsList.appendChild(make('span', 'classic-strength-pill', '✓ ' + c.title + ' (' + c.score + '/' + (c.max || 6) + ')'));
             });
-            naItems.forEach(({ cat }) => {
-                const pill = document.createElement('span');
-                pill.className = 'classic-strength-pill classic-strength-pill--na';
-                pill.textContent = cat.title + ' (Direct entry · N/A)';
-                strengthsList.appendChild(pill);
+            naItems.forEach((c) => {
+                strengthsList.appendChild(make('span', 'classic-strength-pill classic-strength-pill--na', c.title + ' (' + T.direct_entry_na + ')'));
             });
 
             // Top 3 Numbered Next Steps
-            sortedByNeed.slice(0, 3).forEach(({ cat, band }, idx) => {
-                const li = document.createElement('li');
-                li.className = 'classic-step-item';
-                li.innerHTML =
-                    '<span class="classic-step-num" aria-hidden="true">' + (idx + 1) + '</span>' +
-                    '<div class="classic-step-body">' +
-                        '<strong>' + cat.title + '</strong>' +
-                        '<p>' + cat.feedback[band].nextStep + '</p>' +
-                    '</div>';
+            sortedByNeed.slice(0, 3).forEach((c, idx) => {
+                const li = make('li', 'classic-step-item');
+                const num = make('span', 'classic-step-num', String(idx + 1));
+                num.setAttribute('aria-hidden', 'true');
+                const body = make('div', 'classic-step-body');
+                body.appendChild(make('strong', '', c.title));
+                body.appendChild(make('p', '', c.nextStep || ''));
+                li.appendChild(num);
+                li.appendChild(body);
                 nextList.appendChild(li);
             });
         }
@@ -655,6 +650,40 @@
             }
         }
 
+        function handleIntakeNext(e) {
+            if (e) e.preventDefault();
+            const intake = readIntakeFields();
+
+            if (!intake.fullName || !intake.email || !intake.companyName) {
+                showIntakeError(T.error_required);
+                return;
+            }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(intake.email)) {
+                showIntakeError(T.error_email);
+                return;
+            }
+            if (intake.website && !isWebsite(intake.website)) {
+                showIntakeError(T.error_website);
+                return;
+            }
+
+            // A different email means a different person (e.g. a shared computer):
+            // start a new record instead of overwriting the previous person's answers.
+            const previous = String(state.intake.email || '').toLowerCase();
+            if (previous && previous !== intake.email.toLowerCase() && state.reachedStep > 0) {
+                state.draftKey = newUuid();
+                state.answers = {};
+                state.cat5NA = false;
+            }
+
+            el.intakeError.hidden = true;
+            state.intake = intake;
+            state.reachedStep = Math.max(state.reachedStep, 1);
+            showStep(1);
+            rememberLocally();
+            saveDraft(2);
+        }
+
         // ---------- Events ----------
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -662,39 +691,10 @@
             updateHeader();
             restoreSavedProgress();
 
-            el.intakeForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const intake = readIntakeFields();
-
-                if (!intake.fullName || !intake.email || !intake.companyName) {
-                    showIntakeError(T.error_required);
-                    return;
-                }
-                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(intake.email)) {
-                    showIntakeError(T.error_email);
-                    return;
-                }
-                if (intake.website && !isWebsite(intake.website)) {
-                    showIntakeError(T.error_website);
-                    return;
-                }
-
-                // A different email means a different person (e.g. a shared computer):
-                // start a new record instead of overwriting the previous person's answers.
-                const previous = String(state.intake.email || '').toLowerCase();
-                if (previous && previous !== intake.email.toLowerCase() && state.reachedStep > 0) {
-                    state.draftKey = newUuid();
-                    state.answers = {};
-                    state.cat5NA = false;
-                }
-
-                el.intakeError.hidden = true;
-                state.intake = intake;
-                state.reachedStep = Math.max(state.reachedStep, 1);
-                showStep(1);
-                rememberLocally();
-                saveDraft(2);
-            });
+            el.intakeForm.addEventListener('submit', handleIntakeNext);
+            if (el.btnIntakeNext) {
+                el.btnIntakeNext.addEventListener('click', handleIntakeNext);
+            }
 
             el.cat5NaCheckbox.addEventListener('change', (e) => {
                 state.cat5NA = e.target.checked;
