@@ -37,7 +37,6 @@
                             <div class="progress-bar-fill" id="progressBar" style="width: 12.5%"></div>
                             <span class="progress-text" id="progressText">{{ $t('step_of', ['current' => '01', 'total' => '08']) }}</span>
                         </div>
-                        <span class="assessment-step-kicker" id="stepKicker">{{ $t('intro_kicker') }}</span>
                         <h1 class="question-text" id="questionText">{{ $t('intro_title') }}</h1>
                         <p class="assessment-header-sub" id="headerSubtitle">
                             {{ $t('intro_sub') }}
@@ -50,7 +49,7 @@
 
                         <!-- STEP 0: BUSINESS PROFILE INTAKE -->
                         <div id="stepIntake" class="assessment-panel">
-                            <form id="intakeForm" novalidate>
+                            <form id="intakeForm" method="POST" action="javascript:void(0)" novalidate>
                                 <div id="intakeError" class="assessment-error" role="alert" hidden>
                                     <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
                                     <span id="intakeErrorText">{{ $t('error_required') }}</span>
@@ -101,7 +100,7 @@
                                 </div>
 
                                 <div class="assessment-footer-bar assessment-footer-bar--intake">
-                                    <button type="submit" class="btn next-question-btn assessment-primary-btn">
+                                    <button type="button" id="btnIntakeNext" class="btn next-question-btn assessment-primary-btn">
                                         <span>{{ $t('next') }}</span>
                                         <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
                                     </button>
@@ -151,108 +150,89 @@
         </div>
 
         <!-- ==========================================================
-             STEP 8: INSTANT DYNAMIC READINESS SCORECARD
+             STEP 8: CLASSIC P23 TWO-COLUMN RESULTS & CHART SYSTEM
              ========================================================== -->
-        <div id="stepResults" class="scorecard-wrapper" hidden>
-            <!-- Executive Summary Card -->
-            <div class="scorecard-card print-break-inside">
-                <div class="scorecard-banner">
-                    <div>
-                        <div class="scorecard-kicker">{{ $t('scorecard_kicker') }}</div>
-                        <h1 id="resGreeting" class="scorecard-title"></h1>
-                        <p id="resMeta" class="scorecard-meta"></p>
-                    </div>
-                    <div class="scorecard-date-col">
-                        <div id="resDate"></div>
-                        <div class="scorecard-confidential">{{ $t('confidential') }}</div>
-                    </div>
-                </div>
+        <div id="stepResults" class="fragile assessment-results-classic" hidden>
+            <div class="fragile-funnel-container container">
+                <div class="row g-4">
+                    <!-- Left Column: Header + Donut Chart + Legend -->
+                    <div class="col-lg-6 left-column">
+                        <div class="header-section mb-4">
+                            <h1>
+                                <span id="resEyebrow">{{ $t('readiness_tier') }}</span>
+                                <span id="resTierTitle" class="typing-text"></span>
+                            </h1>
+                            <p id="resMeta" class="classic-res-meta"></p>
+                            <p id="resTierSummary" class="classic-res-summary"></p>
+                        </div>
 
-                <div class="scorecard-summary-grid">
-                    <div class="scorecard-gauge-col">
-                        <div class="scorecard-gauge">
-                            <svg viewBox="0 0 180 180" aria-hidden="true">
-                                <circle cx="90" cy="90" r="76" stroke="#e2e8f0" stroke-width="14" fill="none"></circle>
-                                <circle id="gaugeProgress" class="gauge-circle" cx="90" cy="90" r="76" stroke="#0a3d43" stroke-width="14" fill="none" stroke-linecap="round" stroke-dasharray="477.52" stroke-dashoffset="477.52"></circle>
-                            </svg>
-                            <div class="scorecard-gauge-center">
-                                <span id="resPercentage" class="scorecard-pct">0%</span>
-                                <span id="resRawScore" class="scorecard-raw"></span>
+                        <div class="chart-container d-flex flex-column align-items-start mb-4 mb-lg-0">
+                            <div class="chart-section classic-donut-wrap">
+                                <svg id="classicDonutSvg" viewBox="0 0 240 240" class="classic-donut-svg" role="img" aria-label="{{ $t('breakdown_title') }}"></svg>
+                                <div class="classic-donut-center">
+                                    <span id="resPercentage" class="classic-donut-pct">0%</span>
+                                    <span id="resRawScore" class="classic-donut-pts"></span>
+                                </div>
+                            </div>
+                            <ul class="chart-legend" id="classicChartLegend"></ul>
+                        </div>
+
+                        <div class="buttons-group no-print">
+                            <a id="resCtaLink" href="{{ locale_route('contact') }}" class="btn btn-purple-outline">
+                                <span id="resCtaLabel"></span>
+                            </a>
+                            <button type="button" id="btnPrint" class="btn btn-dark-green">
+                                {{ $t('print') }} <i class="bi bi-printer" aria-hidden="true"></i>
+                            </button>
+                            <button type="button" id="btnCopySummary" class="btn btn-purple-outline">
+                                {{ $t('copy') }}
+                            </button>
+                            <button type="button" id="btnRetake" class="btn btn-dark-green">
+                                {{ $t('retake') }} <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Animated Metric Bars + Right Panel -->
+                    <div class="col-lg-6 right-column">
+                        <div class="metrics-section mb-4" id="classicMetricsSection"></div>
+
+                        <div class="right-panel">
+                            <div class="edge-shape"></div>
+
+                            <div class="right-panel-container classic-brief">
+                                <div class="classic-risk-callout" id="classicTopRisk">
+                                    <div class="classic-risk-callout__head">
+                                        <span class="classic-risk-callout__tag" id="classicTopRiskTag">{{ $t('risk_kicker') }}</span>
+                                        <span class="classic-risk-callout__score" id="classicTopRiskScore"></span>
+                                    </div>
+                                    <div class="classic-risk-callout__title" id="classicTopRiskTitle"></div>
+                                    <p class="classic-risk-callout__desc" id="classicTopRiskDesc"></p>
+                                </div>
+
+                                <div class="classic-brief-block" id="classicGapsBlock">
+                                    <h3>{{ $t('priority_gaps_heading') }}</h3>
+                                    <div id="classicRisksList" class="classic-gap-list"></div>
+                                </div>
+
+                                <div class="classic-brief-block" id="classicStrengthsBlock" hidden>
+                                    <h3>{{ $t('strong_foundations_heading') }}</h3>
+                                    <div id="classicStrengthsList" class="classic-strength-pills"></div>
+                                </div>
+
+                                <div class="classic-brief-block classic-focus-panel">
+                                    <h3>{{ $t('priority_focus') }}</h3>
+                                    <p id="resTierFocus"></p>
+                                </div>
+
+                                <div class="classic-brief-block">
+                                    <h3>{{ $t('top_next_steps_heading') }}</h3>
+                                    <ol id="classicNextStepsList" class="classic-steps-list"></ol>
+                                </div>
                             </div>
                         </div>
                     </div>
-
-                    <div class="scorecard-tier-col">
-                        <div class="scorecard-tier-meta">
-                            <span id="resTierBadge" class="scorecard-tier-badge">{{ $t('readiness_tier') }}</span>
-                            <span id="resTierRange" class="scorecard-tier-range"></span>
-                        </div>
-                        <h2 id="resTierTitle" class="scorecard-tier-title"></h2>
-                        <p id="resTierSummary" class="scorecard-tier-summary"></p>
-
-                        <div class="scorecard-focus-box">
-                            <div class="scorecard-focus-label">{{ $t('priority_focus') }}</div>
-                            <p id="resTierFocus" class="scorecard-focus-text"></p>
-                        </div>
-
-                        <div class="scorecard-cta-wrap no-print">
-                            <a id="resCtaLink" href="{{ locale_route('contact') }}" class="btn next-question-btn assessment-primary-btn scorecard-cta-btn">
-                                <span id="resCtaLabel"></span>
-                                <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
-                            </a>
-                        </div>
-                    </div>
                 </div>
-            </div>
-
-            <!-- Single Biggest Immediate Risk Banner -->
-            <div id="riskBanner" class="scorecard-risk-banner print-break-inside">
-                <div class="scorecard-risk-icon" aria-hidden="true">
-                    <i class="bi bi-exclamation-triangle-fill"></i>
-                </div>
-                <div>
-                    <div id="riskKicker" class="scorecard-risk-kicker">{{ $t('risk_kicker') }}</div>
-                    <div id="riskCategoryName" class="scorecard-risk-cat"></div>
-                    <p id="riskHeadline" class="scorecard-risk-headline"></p>
-                </div>
-            </div>
-
-            <!-- Horizontal Bar Chart Card -->
-            <div class="scorecard-card scorecard-section-pad print-break-inside">
-                <div class="scorecard-section-head">
-                    <div>
-                        <h3 class="scorecard-section-title">{{ $t('breakdown_title') }}</h3>
-                        <p class="scorecard-section-sub">{{ $t('breakdown_sub') }}</p>
-                    </div>
-                    <div class="scorecard-legend">
-                        <span><i class="dot dot--red"></i>{{ $t('legend_red') }}</span>
-                        <span><i class="dot dot--amber"></i>{{ $t('legend_amber') }}</span>
-                        <span><i class="dot dot--green"></i>{{ $t('legend_green') }}</span>
-                        <span><i class="dot dot--na"></i>{{ $t('legend_na') }}</span>
-                    </div>
-                </div>
-                <div id="barChartContainer" class="scorecard-bars"></div>
-            </div>
-
-            <!-- Detailed Category Feedback Cards -->
-            <div class="scorecard-feedback-section">
-                <h3 class="scorecard-section-title mb-3">{{ $t('feedback_title') }}</h3>
-                <div id="feedbackCardsContainer" class="scorecard-feedback-grid"></div>
-            </div>
-
-            <!-- Utility Action Bar -->
-            <div class="scorecard-card scorecard-actions-bar no-print">
-                <div class="scorecard-actions-left">
-                    <button type="button" id="btnPrint" class="btn scorecard-util-dark">
-                        <i class="bi bi-printer me-2" aria-hidden="true"></i>{{ $t('print') }}
-                    </button>
-                    <button type="button" id="btnCopySummary" class="btn scorecard-util-outline">
-                        <i class="bi bi-clipboard me-2" aria-hidden="true"></i>{{ $t('copy') }}
-                    </button>
-                </div>
-                <button type="button" id="btnRetake" class="btn scorecard-util-ghost">
-                    <i class="bi bi-arrow-counterclockwise me-2" aria-hidden="true"></i>{{ $t('retake') }}
-                </button>
             </div>
         </div>
 

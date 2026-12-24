@@ -2361,7 +2361,7 @@
     .home-video-heading {
         width: 100%;
         margin: 0 0 18px;
-        text-align: center;
+        text-align: left;
         font-family: 'GT Walsheim Bold', 'Montserrat', sans-serif;
         font-size: clamp(23px, 2.5vw, 34px);
         font-weight: 800;

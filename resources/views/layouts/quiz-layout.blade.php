@@ -12,8 +12,10 @@
 
         <title>@yield('title')</title>
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+        <script src="https://kit.fontawesome.com/3df60fe6e2.js" crossorigin="anonymous" defer></script>
 
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+        <link rel="stylesheet" href="{{ asset('css/navbar-v2.css') }}?v={{ filemtime(public_path('css/navbar-v2.css')) }}" />
         <link rel="stylesheet" href="{{ asset('css/quiz.css') }}?v={{ filemtime(public_path('css/quiz.css')) }}" />
         
         <meta property="og:image" content="https://p23africa.com/images/homepage-thumbnail-og.png">
@@ -64,9 +66,9 @@
         </style>
     </head>
 
-    <body>
+    <body class="quiz-page-shell">
         @include('partials.language-suggestion')
-        @include('partials.language-switcher')
+        @include('layouts.includes.navbar-v2', ['theme' => 'light', 'active' => ''])
 
         <main>
             @yield('content')

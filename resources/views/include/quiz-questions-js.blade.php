@@ -78,6 +78,7 @@
             headerSub: $('headerSubtitle'),
             marketsGrid: $('marketsGrid'),
             intakeForm: $('intakeForm'),
+            btnIntakeNext: $('btnIntakeNext'),
             intakeError: $('intakeError'),
             intakeErrorText: $('intakeErrorText'),
             cat5NaWrapper: $('cat5NaWrapper'),
@@ -266,14 +267,18 @@
             el.progressText.textContent = fmt(T.step_of, { current: pad(stepNum), total: pad(TOTAL_STEPS) });
 
             if (state.currentStep === 0) {
-                el.stepKicker.textContent = T.intro_kicker;
+                if (el.stepKicker) el.stepKicker.textContent = T.intro_kicker;
                 el.qText.textContent = T.intro_title;
                 el.headerSub.textContent = T.intro_sub;
                 return;
             }
+
             const cat = CATEGORIES[state.currentStep - 1];
-            el.stepKicker.textContent = fmt(T.category_kicker, { id: cat.id, total: CATEGORIES.length });
-            el.qText.textContent = cat.title.toUpperCase();
+            if (!cat) return;
+            if (el.stepKicker) {
+                el.stepKicker.textContent = fmt(T.category_kicker, { id: cat.id, total: CATEGORIES.length });
+            }
+            el.qText.textContent = String(cat.title || '').toUpperCase();
             el.headerSub.textContent = T.category_sub;
         }
 
@@ -323,92 +328,190 @@
         }
 
         function renderResults(result) {
-            const displayName = state.intake.fullName || T.default_name;
-            const displayCompany = state.intake.companyName || T.default_company;
-            const marketLabels = MARKETS.filter((m) => state.selectedMarkets.has(m.value)).map((m) => m.label);
+            if (!result || !result.tier) return;
 
-            $('resGreeting').textContent = fmt(T.prepared_for, { name: displayName });
-            $('resMeta').textContent = displayCompany + ' · ' + fmt(T.target_markets, {
-                markets: marketLabels.length ? marketLabels.join(', ') : T.african_markets
-            });
-            $('resDate').textContent = new Date().toLocaleDateString(DATE_LOCALES[DEF.locale] || 'en-GB', {
-                day: 'numeric', month: 'long', year: 'numeric'
-            });
+            const displayName = (state.intake.fullName || '').trim() || T.default_name;
+            const displayCompany = (state.intake.companyName || '').trim() || T.default_company;
+            const marketLabels = MARKETS.filter((m) => state.selectedMarkets.has(m.value)).map((m) => m.label);
+            const marketsText = marketLabels.length ? marketLabels.join(', ') : T.african_markets;
 
             const tier = result.tier;
-            const circle = $('gaugeProgress');
-            const circumference = 2 * Math.PI * 76;
+            const categories = Array.isArray(result.categories) ? result.categories : [];
+
+            $('resEyebrow').textContent = T.readiness_tier;
+            $('resTierTitle').textContent = String(tier.name || '').toUpperCase();
+            $('resMeta').textContent = fmt(T.prepared_for, { name: displayName }) +
+                ' (' + displayCompany + ') · ' +
+                fmt(T.target_markets, { markets: marketsText });
+            $('resTierSummary').textContent = tier.summary || '';
+            $('resTierFocus').textContent = tier.focus || '';
+            $('resCtaLabel').textContent = tier.cta || '';
+            // Their own pre-filled booking page; the localized contact form only if the assessment was not saved.
+            $('resCtaLink').setAttribute('href', state.bookingUrl || URLS.contact);
             $('resPercentage').textContent = result.percentage + '%';
             $('resRawScore').textContent = fmt(T.points, { score: result.total_score, max: result.max_score });
-            circle.setAttribute('stroke', tier.gaugeColor);
-            circle.style.strokeDashoffset = circumference;
-            requestAnimationFrame(() => requestAnimationFrame(() => {
-                circle.style.strokeDashoffset = circumference - (result.percentage / 100) * circumference;
-            }));
 
-            const badgeEl = $('resTierBadge');
-            badgeEl.textContent = T.readiness_tier;
-            badgeEl.className = 'scorecard-tier-badge scorecard-tier-badge--' + tier.id;
-            $('resTierRange').textContent = fmt(T.tier_range, { min: tier.minPct, max: tier.maxPct });
-            $('resTierTitle').textContent = tier.name;
-            $('resTierSummary').textContent = tier.summary;
-            $('resTierFocus').textContent = tier.focus;
-            $('resCtaLabel').textContent = tier.cta;
-            // Their own pre-filled booking page; the contact form only if the assessment was not saved.
-            $('resCtaLink').setAttribute('href', state.bookingUrl || URLS.contact);
+            // Classic P23 Chart Palette matching result-a / result-b / result-c
+            const sliceColors = ['#591044', '#118f73', '#b2ee02', '#fcdd0a', '#0a3d43', '#1ed2aa', '#283749'];
+            const metricThemes = [
+                { bg: 'purple-bg', fill: 'purple', item: 'purple' },
+                { bg: 'green-bg', fill: 'green', item: 'green' },
+                { bg: 'yellow-bg', fill: 'yellow', item: 'yellow' }
+            ];
 
-            // The biggest risk only when the weakest category is red or amber.
-            const banner = $('riskBanner');
-            const icon = banner.querySelector('.scorecard-risk-icon i');
-            const lowest = result.lowest_category;
-            banner.classList.toggle('scorecard-risk-banner--ok', !result.priority_gap);
-            if (icon) icon.className = result.priority_gap ? 'bi bi-exclamation-triangle-fill' : 'bi bi-check-circle-fill';
-            if (result.priority_gap && lowest) {
-                $('riskKicker').textContent = T.risk_kicker;
-                $('riskCategoryName').textContent = fmt(T.risk_category, { title: lowest.title, score: lowest.score });
-                $('riskHeadline').textContent = lowest.headline;
-            } else {
-                $('riskKicker').textContent = T.no_gap_kicker;
-                $('riskCategoryName').textContent = '';
-                $('riskHeadline').textContent = lowest ? fmt(T.no_gap_text, { title: lowest.title }) : '';
+            // Build Dynamic Donut Chart (SVG) + Classic Legend
+            const donutSvg = $('classicDonutSvg');
+            const legendEl = $('classicChartLegend');
+            donutSvg.innerHTML = '';
+            legendEl.innerHTML = '';
+
+            const radius = 84;
+            const circumference = 2 * Math.PI * radius;
+            const applicable = categories.filter((c) => c.score !== null);
+            const sumForSlices = applicable.reduce((acc, c) => acc + Math.max(c.score, 0.5), 0) || 1;
+
+            const track = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            track.setAttribute('cx', '120');
+            track.setAttribute('cy', '120');
+            track.setAttribute('r', String(radius));
+            track.setAttribute('fill', 'none');
+            track.setAttribute('stroke', '#e8efee');
+            track.setAttribute('stroke-width', '26');
+            donutSvg.appendChild(track);
+
+            let offsetAcc = 0;
+            const legendWrap = make('div', 'legend d-flex gap-2 flex-column');
+
+            categories.forEach((item, idx) => {
+                const max = item.max || 6;
+                const color = item.score === null ? '#cbd5e1' : sliceColors[idx % sliceColors.length];
+                if (item.score !== null) {
+                    const weight = Math.max(item.score, 0.5) / sumForSlices;
+                    const segLen = Math.max(weight * circumference - 3, 2);
+                    const seg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    seg.setAttribute('cx', '120');
+                    seg.setAttribute('cy', '120');
+                    seg.setAttribute('r', String(radius));
+                    seg.setAttribute('fill', 'none');
+                    seg.setAttribute('stroke', color);
+                    seg.setAttribute('stroke-width', '26');
+                    seg.setAttribute('stroke-dasharray', segLen + ' ' + circumference);
+                    seg.setAttribute('stroke-dashoffset', String(-offsetAcc));
+                    donutSvg.appendChild(seg);
+                    offsetAcc += weight * circumference;
+                }
+
+                const li = make('li');
+                const box = make('div', 'color-box');
+                box.style.backgroundColor = color;
+                const span = make('span', '', item.title + ' ');
+                const pctText = item.score === null ? T.na_short : Math.round((item.score / max) * 100) + '%';
+                span.appendChild(make('strong', '', '(' + pctText + ')'));
+                li.appendChild(box);
+                li.appendChild(span);
+                legendWrap.appendChild(li);
+            });
+            legendEl.appendChild(legendWrap);
+
+            // Build Classic Animated Metric Bars (Right Column Top)
+            const metricsEl = $('classicMetricsSection');
+            metricsEl.innerHTML = '';
+            categories.forEach((item, idx) => {
+                const max = item.max || 6;
+                const theme = metricThemes[idx % metricThemes.length];
+                const pct = item.score === null ? 0 : Math.round((item.score / max) * 100);
+                const labelVal = item.score === null ? T.na_short : pct + '%';
+
+                const metricDiv = make('div', 'metric');
+                const barWrap = make('div', 'progress-bar-container ' + theme.bg + ' mb-2');
+                const barFill = make('div', 'progress-fill ' + theme.fill);
+                barFill.setAttribute('data-width', pct + '%');
+                barFill.style.width = '0%';
+                barWrap.appendChild(barFill);
+
+                const itemRow = make('div', 'metric-item ' + theme.item);
+                itemRow.appendChild(make('div', 'color-box'));
+                const p = make('p', '', item.title + ' ');
+                p.appendChild(make('span', '', labelVal));
+                itemRow.appendChild(p);
+
+                metricDiv.appendChild(barWrap);
+                metricDiv.appendChild(itemRow);
+                metricsEl.appendChild(metricDiv);
+            });
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    metricsEl.querySelectorAll('.progress-fill').forEach((fill) => {
+                        fill.style.width = fill.getAttribute('data-width');
+                    });
+                });
+            });
+
+            // Build Executive Scannable Brief (Right Panel)
+            const risksList = $('classicRisksList');
+            const strengthsBlock = $('classicStrengthsBlock');
+            const strengthsList = $('classicStrengthsList');
+            const gapsBlock = $('classicGapsBlock');
+            const nextList = $('classicNextStepsList');
+
+            risksList.innerHTML = '';
+            strengthsList.innerHTML = '';
+            nextList.innerHTML = '';
+
+            const sortedByNeed = applicable.slice().sort((a, b) => a.score - b.score);
+            const lowestCat = result.lowest_category || sortedByNeed[0] || null;
+
+            if (lowestCat) {
+                const lowestMax = lowestCat.max || 6;
+                if (result.priority_gap) {
+                    $('classicTopRiskTag').textContent = T.risk_kicker;
+                    $('classicTopRiskScore').textContent = lowestCat.score + ' / ' + lowestMax;
+                    $('classicTopRiskTitle').textContent = lowestCat.title;
+                    $('classicTopRiskDesc').textContent = lowestCat.headline || '';
+                } else {
+                    $('classicTopRiskTag').textContent = T.no_gap_kicker;
+                    $('classicTopRiskScore').textContent = lowestCat.score + ' / ' + lowestMax;
+                    $('classicTopRiskTitle').textContent = lowestCat.title;
+                    $('classicTopRiskDesc').textContent = fmt(T.no_gap_text, { title: lowestCat.title });
+                }
             }
 
-            const barContainer = $('barChartContainer');
-            barContainer.innerHTML = '';
-            result.categories.forEach((c) => {
-                const row = make('div', 'scorecard-bar-row');
-                const labels = make('div', 'scorecard-bar-labels');
-                labels.appendChild(make('span', null, c.id + '. ' + c.title));
-                labels.appendChild(make('strong', null, c.score === null ? T.na_short : c.score + ' / ' + c.max));
-                const track = make('div', 'scorecard-bar-track');
-                const fill = make('div', 'bar-fill scorecard-bar-fill scorecard-bar-fill--' + c.band);
-                fill.style.width = '0%';
-                fill.dataset.target = (c.score === null ? 100 : (c.score / c.max) * 100) + '%';
-                track.appendChild(fill);
-                row.appendChild(labels);
-                row.appendChild(track);
-                barContainer.appendChild(row);
+            // Priority gaps (red/amber, excluding #1 already spotlighted above)
+            const otherGaps = sortedByNeed.filter((c) => c.band !== 'green' && (!lowestCat || c.id !== lowestCat.id));
+            gapsBlock.hidden = otherGaps.length === 0;
+            otherGaps.forEach((c) => {
+                const row = make('div', 'classic-gap-row');
+                const top = make('div', 'classic-gap-row__top');
+                top.appendChild(make('span', 'classic-gap-row__name', c.title));
+                top.appendChild(make('span', 'classic-gap-row__pill classic-gap-row__pill--' + c.band, c.score + ' / ' + (c.max || 6)));
+                row.appendChild(top);
+                row.appendChild(make('p', 'classic-gap-row__headline', c.headline || ''));
+                risksList.appendChild(row);
             });
-            requestAnimationFrame(() => requestAnimationFrame(() => {
-                barContainer.querySelectorAll('.bar-fill').forEach((bar) => { bar.style.width = bar.dataset.target; });
-            }));
 
-            const cardsContainer = $('feedbackCardsContainer');
-            cardsContainer.innerHTML = '';
-            result.categories.forEach((c) => {
-                const badgeText = c.band === 'na' ? T.badge_na : fmt(T['badge_' + c.band], { score: c.score });
-                const card = make('article', 'scorecard-fb-card scorecard-fb-card--' + c.band + ' print-break-inside');
-                const head = make('div', 'scorecard-fb-head');
-                head.appendChild(make('h4', null, c.id + '. ' + c.title));
-                head.appendChild(make('span', 'scorecard-fb-badge scorecard-fb-badge--' + c.band, badgeText));
-                card.appendChild(head);
-                card.appendChild(make('div', 'scorecard-fb-headline', c.headline));
-                card.appendChild(make('p', 'scorecard-fb-text', c.feedback));
-                const next = make('div', 'scorecard-fb-next');
-                next.appendChild(make('span', null, T.next_step));
-                next.appendChild(make('p', null, c.nextStep));
-                card.appendChild(next);
-                cardsContainer.appendChild(card);
+            // Strong foundations (green) + N/A note
+            const strengths = categories.filter((c) => c.score !== null && c.band === 'green');
+            const naItems = categories.filter((c) => c.score === null);
+            strengthsBlock.hidden = strengths.length === 0 && naItems.length === 0;
+            strengths.forEach((c) => {
+                strengthsList.appendChild(make('span', 'classic-strength-pill', '✓ ' + c.title + ' (' + c.score + '/' + (c.max || 6) + ')'));
+            });
+            naItems.forEach((c) => {
+                strengthsList.appendChild(make('span', 'classic-strength-pill classic-strength-pill--na', c.title + ' (' + T.direct_entry_na + ')'));
+            });
+
+            // Top 3 Numbered Next Steps
+            sortedByNeed.slice(0, 3).forEach((c, idx) => {
+                const li = make('li', 'classic-step-item');
+                const num = make('span', 'classic-step-num', String(idx + 1));
+                num.setAttribute('aria-hidden', 'true');
+                const body = make('div', 'classic-step-body');
+                body.appendChild(make('strong', '', c.title));
+                body.appendChild(make('p', '', c.nextStep || ''));
+                li.appendChild(num);
+                li.appendChild(body);
+                nextList.appendChild(li);
             });
         }
 
@@ -547,6 +650,40 @@
             }
         }
 
+        function handleIntakeNext(e) {
+            if (e) e.preventDefault();
+            const intake = readIntakeFields();
+
+            if (!intake.fullName || !intake.email || !intake.companyName) {
+                showIntakeError(T.error_required);
+                return;
+            }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(intake.email)) {
+                showIntakeError(T.error_email);
+                return;
+            }
+            if (intake.website && !isWebsite(intake.website)) {
+                showIntakeError(T.error_website);
+                return;
+            }
+
+            // A different email means a different person (e.g. a shared computer):
+            // start a new record instead of overwriting the previous person's answers.
+            const previous = String(state.intake.email || '').toLowerCase();
+            if (previous && previous !== intake.email.toLowerCase() && state.reachedStep > 0) {
+                state.draftKey = newUuid();
+                state.answers = {};
+                state.cat5NA = false;
+            }
+
+            el.intakeError.hidden = true;
+            state.intake = intake;
+            state.reachedStep = Math.max(state.reachedStep, 1);
+            showStep(1);
+            rememberLocally();
+            saveDraft(2);
+        }
+
         // ---------- Events ----------
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -554,39 +691,10 @@
             updateHeader();
             restoreSavedProgress();
 
-            el.intakeForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const intake = readIntakeFields();
-
-                if (!intake.fullName || !intake.email || !intake.companyName) {
-                    showIntakeError(T.error_required);
-                    return;
-                }
-                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(intake.email)) {
-                    showIntakeError(T.error_email);
-                    return;
-                }
-                if (intake.website && !isWebsite(intake.website)) {
-                    showIntakeError(T.error_website);
-                    return;
-                }
-
-                // A different email means a different person (e.g. a shared computer):
-                // start a new record instead of overwriting the previous person's answers.
-                const previous = String(state.intake.email || '').toLowerCase();
-                if (previous && previous !== intake.email.toLowerCase() && state.reachedStep > 0) {
-                    state.draftKey = newUuid();
-                    state.answers = {};
-                    state.cat5NA = false;
-                }
-
-                el.intakeError.hidden = true;
-                state.intake = intake;
-                state.reachedStep = Math.max(state.reachedStep, 1);
-                showStep(1);
-                rememberLocally();
-                saveDraft(2);
-            });
+            el.intakeForm.addEventListener('submit', handleIntakeNext);
+            if (el.btnIntakeNext) {
+                el.btnIntakeNext.addEventListener('click', handleIntakeNext);
+            }
 
             el.cat5NaCheckbox.addEventListener('change', (e) => {
                 state.cat5NA = e.target.checked;
