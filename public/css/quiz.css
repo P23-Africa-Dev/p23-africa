@@ -1291,17 +1291,109 @@ body {
 /* =====================================================
    AFRICAN MARKET ENTRY READINESS ASSESSMENT (P23 DESIGN PATTERN)
    ===================================================== */
+body.quiz-page-shell {
+    background-color: #f3f7f6;
+    overflow-x: clip;
+    width: 100%;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+}
+
+body.quiz-page-shell *,
+body.quiz-page-shell *::before,
+body.quiz-page-shell *::after {
+    box-sizing: border-box;
+}
+
+body.quiz-page-shell .p23-navbar-wrapper,
+body.quiz-page-shell .p23-navbar-wrapper.p23-navbar--light {
+    position: sticky;
+    top: 0;
+    left: 0;
+    width: 100%;
+    max-width: 100%;
+    height: 86px;
+    padding: 12px 16px;
+    background: #033d31;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8px 24px rgba(3, 61, 49, 0.18);
+    z-index: 1050;
+}
+
+body.quiz-page-shell .p23-navbar-wrapper.p23-navbar--light.p23-nav--scrolled {
+    position: sticky;
+    top: 0;
+    left: 0;
+    height: 76px;
+    background: rgba(3, 61, 49, 0.96);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 8px 24px rgba(3, 61, 49, 0.24);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+body.quiz-page-shell .p23-nav-toggle {
+    min-width: 44px;
+    min-height: 44px;
+    color: #ffffff;
+}
+
+body.quiz-page-shell .p23-navbar-wrapper .sidebar {
+    width: min(280px, 82vw);
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 16px 0 0 16px;
+    visibility: hidden;
+    pointer-events: none;
+    transition: right 0.3s ease-in-out, visibility 0.3s ease-in-out;
+}
+
+body.quiz-page-shell .p23-navbar-wrapper .sidebar.active {
+    right: 0;
+    visibility: visible;
+    pointer-events: auto;
+}
+
 .assessment-section {
     position: relative;
-    min-height: calc(100vh - 220px);
-    padding: 56px 16px 72px;
+    isolation: isolate;
+    min-height: calc(100vh - 86px);
+    padding: 64px 16px 88px;
+    background: linear-gradient(180deg, #eef5f3 0%, #f7faf9 55%, #edf4f2 100%);
     overflow-x: clip;
+}
+
+.assessment-section .desktop-quiz-bg-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    margin: 0;
+    pointer-events: none;
+    opacity: 0.28;
+    align-items: stretch;
+}
+
+.assessment-section .desktop-quiz-bg-overlay .main-quiz-left-bg {
+    left: 0;
+    height: 100%;
+    width: auto;
+    object-fit: cover;
+}
+
+.assessment-section .desktop-quiz-bg-overlay .main-quiz-right-bg {
+    right: 0;
+    height: 100%;
+    width: auto;
+    object-fit: cover;
 }
 
 .assessment-card {
     position: relative;
     z-index: 2;
-    max-width: 960px;
+    max-width: 920px;
     margin: 24px auto 0;
     overflow: visible !important;
 }
@@ -1311,21 +1403,38 @@ body {
     max-height: none;
     padding: 0;
     top: 0;
-    border-radius: 30px 30px 0 0 !important;
+    border-radius: 28px 28px 0 0 !important;
 }
 
 .assessment-card .quiz-header {
-    padding: 54px 36px 28px;
-    border-radius: 30px 30px 0 0;
-    box-shadow: 0 12px 30px rgba(10, 61, 67, 0.14);
+    padding: 58px 40px 30px;
+    border-radius: 28px 28px 0 0;
+    background-color: #0a3d43;
+    box-shadow: 0 18px 40px rgba(3, 61, 49, 0.16);
+}
+
+.assessment-card .main-quiz-header .progress-container {
+    right: 36px;
+    top: 24px;
+    width: 190px;
+    margin-top: 0;
+}
+
+.assessment-card .main-quiz-header .progress-text {
+    top: 16px;
+    left: auto;
+    right: 0;
+    transform: none;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.85);
 }
 
 .assessment-card .question-text {
-    margin-top: 10px;
+    margin-top: 18px;
     padding: 0;
     border-top: none;
-    font-size: clamp(20px, 2.4vw, 27px);
-    letter-spacing: 0.6px;
+    font-size: clamp(21px, 2.4vw, 28px);
+    letter-spacing: 0.4px;
 }
 
 .assessment-step-kicker {
@@ -2155,7 +2264,7 @@ body {
     background: #033d31;
     color: #ffffff;
     padding: 48px 24px 28px;
-    margin-top: 40px;
+    margin-top: 0;
     position: relative;
     z-index: 3;
 }
@@ -2302,8 +2411,23 @@ body {
 }
 
 @media (max-width: 700px) {
+    .assessment-section {
+        padding: 44px 14px 64px;
+    }
     .assessment-card .quiz-header {
-        padding: 50px 20px 24px;
+        padding: 54px 20px 24px;
+    }
+    .assessment-card .main-quiz-header .progress-container {
+        position: relative;
+        top: auto;
+        right: auto;
+        width: 78%;
+        margin: 14px auto 22px;
+    }
+    .assessment-card .main-quiz-header .progress-text {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
     }
     .assessment-card .main-quiz-body {
         padding: 26px 18px 30px;
@@ -2336,6 +2460,7 @@ body {
 @media print {
     .no-print,
     .quiz-footer,
+    .p23-navbar-wrapper,
     .desktop-quiz-bg-overlay,
     .locale-switcher {
         display: none !important;
@@ -2353,31 +2478,645 @@ body {
     }
 }
 
-/* ==========================================================
-   Readiness assessment: anti-bot field, no-gap banner
-   ========================================================== */
-.quiz-hp {
-    position: absolute !important;
-    left: -10000px !important;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
+
+/* =====================================================
+   CLASSIC P23 RESULTS VIEW (DYNAMIC DONUT + METRIC BARS)
+   ===================================================== */
+.assessment-results-classic {
+    position: relative;
+    z-index: 2;
+    max-width: 1180px;
+    margin: -28px auto 0;
 }
 
-.scorecard-risk-banner--ok {
-    background: #ecfdf5;
-    border-color: #a7f3d0;
+.assessment-results-classic .fragile-funnel-container {
+    margin-top: 0 !important;
+    padding: 48px 44px !important;
+    border-radius: 22px;
 }
 
-.scorecard-risk-banner--ok .scorecard-risk-icon {
-    background: #d1fae5;
-    color: #059669;
+.assessment-results-classic[hidden] {
+    display: none !important;
 }
 
-.scorecard-risk-banner--ok .scorecard-risk-kicker {
-    color: #047857;
+.assessment-results-classic .fragile-funnel-container .header-section h1 .typing-text {
+    max-width: 100%;
+    border-right: none;
+    animation: none;
+    font-size: clamp(34px, 4vw, 52px) !important;
 }
 
-.scorecard-risk-banner--ok .scorecard-risk-cat {
-    color: #064e3b;
+.assessment-results-classic .classic-res-meta {
+    max-width: 100% !important;
+    font-size: 14px !important;
+    font-weight: 700;
+    color: #591044 !important;
+    text-transform: none !important;
+    margin-bottom: 8px;
+}
+
+.assessment-results-classic .classic-res-summary {
+    max-width: 100% !important;
+    text-transform: none !important;
+    font-size: 16px !important;
+    line-height: 1.55 !important;
+}
+
+.classic-donut-wrap {
+    position: relative;
+    width: 240px;
+    height: 240px;
+    margin: 16px auto 12px;
+}
+
+.classic-donut-svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    display: block;
+}
+
+.classic-donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    pointer-events: none;
+}
+
+.classic-donut-pct {
+    font-family: "GT Walsheim ProCB", sans-serif;
+    font-size: 46px;
+    line-height: 1;
+    color: #193e47;
+}
+
+.classic-donut-pts {
+    margin-top: 4px;
+    font-family: "GT Walsheim Con", sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #591044;
+}
+
+.assessment-results-classic .chart-legend {
+    position: static !important;
+    right: auto !important;
+    align-items: flex-start !important;
+    padding-left: 8px;
+}
+
+.assessment-results-classic .metrics-section {
+    gap: 16px 20px !important;
+}
+
+.assessment-results-classic .metrics-section .progress-bar-container {
+    width: 100% !important;
+}
+
+.assessment-results-classic .metrics-section .metric-item p {
+    font-size: 14px !important;
+    margin: 0;
+}
+
+.assessment-results-classic .buttons-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.assessment-results-classic .buttons-group .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 500;
+    font-size: 14px;
+    padding: 13px 18px;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.assessment-results-classic .buttons-group .btn-purple-outline {
+    border: 2px solid #591044;
+    color: #591044;
+    background-color: #ffffff;
+    margin-right: 0;
+}
+
+.assessment-results-classic .buttons-group .btn-purple-outline:hover {
+    background-color: #591044;
+    color: #ffffff;
+}
+
+.assessment-results-classic .buttons-group .btn-dark-green {
+    border: 2px solid #0d4036;
+    background-color: #0d4036;
+    color: #ffffff;
+}
+
+.assessment-results-classic .buttons-group .btn-dark-green:hover {
+    background-color: #082b24;
+    border-color: #082b24;
+    color: #ffffff;
+}
+
+.assessment-results-classic .buttons-group .btn-dark-green i {
+    margin-left: 8px;
+    font-weight: 900;
+}
+
+
+/* =====================================================
+   RIGHT-PANEL EXECUTIVE BRIEF POLISH (SCANNABLE, NO TITLE-CASE WALL)
+   ===================================================== */
+.assessment-results-classic .right-panel .classic-brief,
+.assessment-results-classic .right-panel .classic-brief p,
+.assessment-results-classic .right-panel .classic-brief li,
+.assessment-results-classic .right-panel .classic-brief span {
+    text-transform: none !important;
+}
+
+.classic-brief {
+    display: flex;
+    flex-direction: column;
+    gap: 22px !important;
+}
+
+.classic-risk-callout {
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(252, 165, 165, 0.35);
+}
+
+.classic-risk-callout__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.classic-risk-callout__tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase !important;
+    color: #fca5a5;
+}
+
+.classic-risk-callout__score {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgba(239, 68, 68, 0.28);
+    color: #fee2e2;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.classic-risk-callout__title {
+    font-family: "GT Walsheim Bold", sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 3px;
+}
+
+.classic-risk-callout__desc {
+    margin: 0 !important;
+    font-size: 14.5px !important;
+    line-height: 1.5 !important;
+    color: rgba(255, 255, 255, 0.88) !important;
+}
+
+.classic-brief-block[hidden] {
+    display: none !important;
+}
+
+.classic-brief-block h3 {
+    margin: 0 0 12px !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.7px;
+    text-transform: uppercase !important;
+    color: #fcdd0a !important;
+}
+
+.classic-gap-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.classic-gap-row {
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.classic-gap-row:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.classic-gap-row__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 3px;
+}
+
+.classic-gap-row__name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.classic-gap-row__pill {
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.classic-gap-row__pill--red {
+    background: rgba(239, 68, 68, 0.25);
+    color: #fecaca;
+}
+
+.classic-gap-row__pill--amber {
+    background: rgba(245, 158, 11, 0.24);
+    color: #fde68a;
+}
+
+.classic-gap-row__headline {
+    margin: 0 !important;
+    font-size: 13.5px !important;
+    line-height: 1.45 !important;
+    color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.classic-strength-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.classic-strength-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(30, 210, 170, 0.16);
+    border: 1px solid rgba(30, 210, 170, 0.35);
+    color: #a7f3d0;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.classic-strength-pill--na {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.classic-focus-panel {
+    padding: 15px 18px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.classic-focus-panel p {
+    margin: 0 !important;
+    font-size: 14.5px !important;
+    line-height: 1.55 !important;
+    color: rgba(255, 255, 255, 0.92) !important;
+}
+
+.classic-steps-list {
+    list-style: none;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.classic-step-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.classic-step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #1ed2aa;
+    color: #0a3d43;
+    font-size: 13px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.classic-step-body strong {
+    display: block;
+    font-size: 14.5px;
+    color: #ffffff;
+    margin-bottom: 2px;
+}
+
+.classic-step-body p {
+    margin: 0 !important;
+    font-size: 13.5px !important;
+    line-height: 1.5 !important;
+    color: rgba(255, 255, 255, 0.82) !important;
+}
+
+
+/* =====================================================
+   COMPREHENSIVE MOBILE & TABLET RESPONSIVENESS (ALL STEPS)
+   ===================================================== */
+@media (max-width: 991px) {
+    body.quiz-page-shell .p23-navbar-wrapper,
+    body.quiz-page-shell .p23-navbar-wrapper.p23-navbar--light,
+    body.quiz-page-shell .p23-navbar-wrapper.p23-navbar--light.p23-nav--scrolled {
+        height: 70px;
+        padding: 10px 14px;
+    }
+
+    body.quiz-page-shell .p23-navbar-container {
+        padding: 0 4px;
+    }
+
+    body.quiz-page-shell .p23-nav-logo img {
+        height: 40px;
+    }
+
+    .quiz-section {
+        height: auto;
+        min-height: calc(100vh - 70px);
+        padding: 36px 16px 56px;
+    }
+
+    .quiz-section .quiz-content {
+        padding: 0 8px;
+        max-width: 100%;
+    }
+
+    .quiz-section .quiz-content h1,
+    .quiz-section .quiz-content p.intro-para {
+        padding: 0;
+    }
+
+    .quiz-section .quiz-content h1 {
+        font-size: clamp(32px, 8vw, 44px);
+        line-height: 1.15;
+    }
+
+    .quiz-section .quiz-image-area img {
+        height: auto;
+        max-height: 360px;
+        right: 0;
+        margin: 0 auto;
+    }
+
+    .assessment-section {
+        padding: 40px 14px 64px;
+    }
+
+    .assessment-results-classic {
+        width: 100%;
+        max-width: 100%;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+        overflow-x: clip;
+    }
+
+    .assessment-results-classic .fragile-funnel-container {
+        padding: 28px 20px !important;
+        border-radius: 20px !important;
+        margin-top: 0 !important;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .assessment-results-classic .fragile-funnel-container .row {
+        --bs-gutter-x: 0;
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    .assessment-results-classic .left-column,
+    .assessment-results-classic .right-column {
+        padding-left: 0;
+        padding-right: 0;
+        min-width: 0;
+    }
+
+    .assessment-results-classic .right-panel {
+        padding: 24px 20px !important;
+        border-radius: 20px !important;
+        margin-top: 12px;
+    }
+
+    .assessment-results-classic .right-panel .edge-shape {
+        display: none;
+    }
+}
+
+@media (max-width: 767px) {
+    /* Steps 0..7 Card Header & Step Circle */
+    .assessment-card {
+        margin-top: 28px;
+    }
+
+    .assessment-card .question-number-circle {
+        width: 64px !important;
+        height: 64px !important;
+        padding: 0 !important;
+        font-size: 26px !important;
+        top: -32px !important;
+        border-width: 4px !important;
+    }
+
+    .assessment-card .quiz-header {
+        padding: 44px 18px 22px !important;
+        border-radius: 22px 22px 0 0 !important;
+    }
+
+    .assessment-card .question-text {
+        font-size: 19px !important;
+        line-height: 1.3 !important;
+        margin-top: 8px !important;
+    }
+
+    .assessment-header-sub {
+        font-size: 14.5px;
+    }
+
+    .assessment-card .main-quiz-body {
+        padding: 22px 16px 26px !important;
+        border-radius: 0 0 22px 22px !important;
+    }
+
+    /* Step 0 Intake Form */
+    .assessment-form-grid {
+        grid-template-columns: 1fr !important;
+        gap: 14px;
+    }
+
+    .assessment-field input,
+    .assessment-field textarea {
+        font-size: 16px;
+        padding: 12px 14px;
+        border-radius: 14px;
+    }
+
+    .market-pill {
+        font-size: 13.5px;
+        padding: 8px 13px;
+        min-height: 36px;
+    }
+
+    /* Steps 1..7 Category Questions & 0-3 Cards */
+    .category-questions-stack {
+        gap: 24px;
+    }
+
+    .assessment-q-title {
+        font-size: 16px;
+        line-height: 1.4;
+        margin-bottom: 12px;
+    }
+
+    .assessment-options-grid {
+        grid-template-columns: 1fr !important;
+        gap: 10px;
+    }
+
+    .main-quiz-section .main-quiz-body .assessment-option-card {
+        padding: 13px 14px !important;
+        border-radius: 16px !important;
+        min-width: 0;
+    }
+
+    .assessment-option-copy {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .assessment-option-label {
+        font-size: 14.5px;
+    }
+
+    .assessment-option-desc {
+        font-size: 13px;
+        word-break: break-word;
+    }
+
+    .cat5-na-box {
+        padding: 14px;
+        border-radius: 14px;
+        margin-bottom: 18px;
+    }
+
+    .cat5-na-label strong {
+        font-size: 14px;
+    }
+
+    /* Step 8 Classic Results Page */
+    .assessment-results-classic .fragile-funnel-container .header-section h1 span {
+        font-size: 13px !important;
+        letter-spacing: 3px !important;
+        margin-bottom: 4px;
+    }
+
+    .assessment-results-classic .fragile-funnel-container .header-section h1 .typing-text {
+        font-size: clamp(26px, 7.5vw, 36px) !important;
+        line-height: 1.15 !important;
+        word-break: break-word;
+    }
+
+    .assessment-results-classic .classic-res-meta {
+        font-size: 13.5px !important;
+        word-break: break-word;
+    }
+
+    .assessment-results-classic .classic-res-summary {
+        font-size: 14.5px !important;
+        line-height: 1.55 !important;
+    }
+
+    .classic-donut-wrap {
+        width: 200px;
+        height: 200px;
+        margin: 12px auto;
+    }
+
+    .classic-donut-pct {
+        font-size: 38px;
+    }
+
+    .assessment-results-classic .chart-container {
+        align-items: stretch !important;
+    }
+
+    .assessment-results-classic .chart-legend {
+        padding-left: 0 !important;
+        margin-top: 12px;
+    }
+
+    .assessment-results-classic .chart-legend li {
+        font-size: 13.5px !important;
+    }
+
+    .assessment-results-classic .metrics-section {
+        grid-template-columns: 1fr !important;
+        gap: 14px !important;
+    }
+
+    .assessment-results-classic .right-panel {
+        padding: 20px 16px !important;
+    }
+
+    .classic-gap-row__top {
+        flex-wrap: wrap;
+    }
+
+    .assessment-results-classic .buttons-group {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px !important;
+        margin-top: 20px;
+    }
+
+    .assessment-results-classic .buttons-group .btn {
+        width: 100%;
+        text-align: center;
+        justify-content: center;
+        padding: 13px 16px;
+        font-size: 14px;
+    }
+
+    /* Footer on narrow phones */
+    .quiz-footer {
+        padding: 36px 18px 24px;
+    }
+
+    .quiz-footer__subscribe-form {
+        max-width: 100%;
+    }
 }
